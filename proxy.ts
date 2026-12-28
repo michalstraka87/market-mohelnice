@@ -39,15 +39,30 @@ export async function proxy(request: NextRequest) {
       }
     )
 
-    const { data: { session } } = await supabase.auth.getSession()
+    // getUser() validates the JWT with the Auth server. getSession() only reads cookies.
+    const { data: { user } } = await supabase.auth.getUser()
 
-    if (!session) {
+    if (!user) {
       return NextResponse.redirect(loginUrl)
+    }
+
+    if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+      const { data: profile } = await supabase
+        .from('users')
+        .select('is_admin')
+        .eq('id', user.id)
+        .single()
+
+      if (!profile?.is_admin) {
+        const homeUrl = request.nextUrl.clone()
+        homeUrl.pathname = '/'
+        homeUrl.search = ''
+        return NextResponse.redirect(homeUrl)
+      }
     }
 
     return response
   } catch {
-    // Při jakékoliv chybě přesměruj na login (fail closed)
     return NextResponse.redirect(loginUrl)
   }
 }

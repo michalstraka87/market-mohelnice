@@ -26,11 +26,11 @@ export default function AdminPage() {
     setLoading(true)
 
     // Ověř že přihlášený uživatel je admin
-    const { data: { session } } = await supabase.auth.getSession()
-    if (!session?.user) { window.location.href = '/prihlaseni'; return }
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) { window.location.href = '/prihlaseni'; return }
 
     const { data: profile } = await (supabase as any)
-      .from('users').select('is_admin').eq('id', session.user.id).single()
+      .from('users').select('is_admin').eq('id', user.id).single()
     if (!profile?.is_admin) { window.location.href = '/'; return }
 
     const [{ data: l }, { data: u }, { data: p }] = await Promise.all([

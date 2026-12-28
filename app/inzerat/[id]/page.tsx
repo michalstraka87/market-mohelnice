@@ -56,7 +56,7 @@ export default async function ListingDetailPage({ params }: PageProps) {
 
   const { data: listing } = await supabase
     .from('listings')
-    .select('*, users(*)')
+    .select('*, users(id, full_name, avatar_url, rating_avg, rating_count, city, is_verified)')
     .eq('id', id)
     .single()
 
@@ -183,7 +183,6 @@ export default async function ListingDetailPage({ params }: PageProps) {
 
           {/* Kontaktní tlačítko */}
           <ContactButton
-            phone={seller?.phone || null}
             listingTitle={l.title}
             listingId={l.id}
           />

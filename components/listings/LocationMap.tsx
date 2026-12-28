@@ -43,9 +43,11 @@ export default function LocationMap({ lat, lng, name, onMapClick }: Props) {
       }).addTo(map)
 
       if (name) {
+        const popup = document.createElement('span')
+        popup.textContent = `📍 ${name}`
         markerRef.current = L.marker([lat, lng], { icon })
           .addTo(map)
-          .bindPopup(`📍 ${name}`)
+          .bindPopup(popup)
           .openPopup()
       }
       mapRef.current    = map

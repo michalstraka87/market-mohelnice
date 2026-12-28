@@ -1,10 +1,11 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextRequest, NextResponse } from 'next/server'
+import { safeInternalPath } from '@/lib/safe-redirect'
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
   const code = searchParams.get('code')
-  const next = searchParams.get('next') ?? '/'
+  const next = safeInternalPath(searchParams.get('next'), '/')
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://marketmohelnice.cz'
 
   if (!code) {

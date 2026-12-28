@@ -18,6 +18,7 @@ Vítej! Projekt je připravený na vzhledové a funkční úrovni. Aby to všech
 2. Klikni **+ New Query**
 3. Zkopíruj obsah `supabase/schema.sql` do editoru
 4. Klikni **Run** (zelené tlačítko)
+5. Pokud databáze už existuje, spusť také `supabase/security-hardening.sql`
 5. Ověř, že tabulky `users`, `listings`, `ratings` se vytvořily
    - V levém panelu jdi na **Table Editor** a měly by tam být
 

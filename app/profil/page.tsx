@@ -6,6 +6,7 @@ import Image from 'next/image'
 import { createClient } from '@/lib/supabase/client'
 import { useToast } from '@/components/ui/ToastProvider'
 import type { UserRow, ListingRow } from '@/lib/supabase/types'
+import { AVATAR_MAX_BYTES, isAllowedImage, safeImageExtension } from '@/lib/uploads'
 
 type Tab = 'profil' | 'inzeraty'
 
@@ -42,14 +43,18 @@ export default function ProfilPage() {
     const file = e.target.files?.[0]
     if (!file || !authUser) return
 
-    if (file.size > 2 * 1024 * 1024) {
-      showToast('Fotka musí být menší než 2 MB', 'error')
+    if (!isAllowedImage(file, AVATAR_MAX_BYTES)) {
+      showToast('Povolené jsou JPG, PNG, WEBP nebo GIF do 2 MB', 'error')
       return
     }
 
     setUploadingAvatar(true)
     try {
-      const ext  = file.name.split('.').pop()
+      const ext = safeImageExtension(file)
+      if (!ext) {
+        showToast('Nepodporovaný formát fotky', 'error')
+        return
+      }
       const path = `${authUser.id}/avatar.${ext}`
 
       const { error: uploadError } = await supabase.storage
@@ -80,8 +85,7 @@ export default function ProfilPage() {
 
   const loadData = useCallback(async () => {
     try {
-      const { data: { session } } = await supabase.auth.getSession()
-      const user = session?.user ?? null
+      const { data: { user } } = await supabase.auth.getUser()
       if (!user) {
         window.location.href = '/prihlaseni?redirect=/profil'
         return

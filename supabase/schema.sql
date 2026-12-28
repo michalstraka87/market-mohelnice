@@ -1,6 +1,7 @@
 -- ============================================================
 -- Mohelnice Marketplace — Database Schema
 -- Spusť tento soubor v Supabase SQL Editoru
+-- Pro existující databázi použij také supabase/security-hardening.sql
 -- ============================================================
 
 -- Povolit UUID extension
@@ -31,8 +32,9 @@ CREATE TABLE public.users (
   phone         TEXT,
   avatar_url    TEXT,
   bio           TEXT,
-  preferred_transfer_location TEXT DEFAULT 'Mohelnice',  -- Kde chce předávat
+  preferred_transfer_location TEXT DEFAULT 'Mohelnice',
   is_verified   BOOLEAN NOT NULL DEFAULT FALSE,
+  is_admin      BOOLEAN NOT NULL DEFAULT FALSE,
   rating_avg    NUMERIC(3, 2) NOT NULL DEFAULT 0,
   rating_count  INTEGER NOT NULL DEFAULT 0,
   created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -45,23 +47,23 @@ CREATE TABLE public.users (
 CREATE TABLE public.listings (
   id              UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   user_id         UUID NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
-  title           TEXT NOT NULL,
-  description     TEXT NOT NULL,
+  title           TEXT NOT NULL CHECK (char_length(title) BETWEEN 1 AND 100),
+  description     TEXT NOT NULL CHECK (char_length(description) BETWEEN 1 AND 2000),
   category        TEXT NOT NULL,
   price_type      price_type_enum NOT NULL,
   price_amount    NUMERIC(10, 2),
-  price_text      TEXT,        -- pro symbolic: 'Káva', 'Pivo', nebo vlastní text
+  price_text      TEXT,
   photos          TEXT[] NOT NULL DEFAULT '{}',
-  transfer_location TEXT,       -- Kde se věc předá (Mohelnice, Zábřeh, atd.)
+  transfer_location TEXT,
   location_lat    NUMERIC(10, 7),
   location_lng    NUMERIC(10, 7),
   is_active       BOOLEAN NOT NULL DEFAULT TRUE,
   is_sold         BOOLEAN NOT NULL DEFAULT FALSE,
   expires_at      TIMESTAMPTZ NOT NULL DEFAULT (NOW() + INTERVAL '30 days'),
-  created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT listings_photos_max CHECK (cardinality(photos) <= 8)
 );
 
--- Index pro rychlé filtrování
 CREATE INDEX listings_category_idx    ON public.listings (category);
 CREATE INDEX listings_is_active_idx   ON public.listings (is_active);
 CREATE INDEX listings_user_id_idx     ON public.listings (user_id);
@@ -84,6 +86,49 @@ CREATE TABLE public.ratings (
 );
 
 -- ============================================================
+-- TABULKY: posts + replies (komunitní diskuze)
+-- ============================================================
+
+CREATE TABLE public.posts (
+  id          UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id     UUID NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+  title       TEXT NOT NULL CHECK (char_length(title) BETWEEN 1 AND 200),
+  text        TEXT NOT NULL CHECK (char_length(text) BETWEEN 1 AND 2000),
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE public.replies (
+  id          UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  post_id     UUID NOT NULL REFERENCES public.posts(id) ON DELETE CASCADE,
+  user_id     UUID NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+  text        TEXT NOT NULL CHECK (char_length(text) BETWEEN 1 AND 1000),
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX posts_created_at_idx ON public.posts (created_at DESC);
+CREATE INDEX replies_post_id_idx  ON public.replies (post_id);
+
+-- ============================================================
+-- FUNKCE: admin helper (SECURITY DEFINER, bez RLS rekurze)
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION public.is_admin()
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT COALESCE(
+    (SELECT is_admin FROM public.users WHERE id = auth.uid()),
+    FALSE
+  );
+$$;
+
+REVOKE ALL ON FUNCTION public.is_admin() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.is_admin() TO authenticated, anon;
+
+-- ============================================================
 -- FUNKCE: automatická aktualizace rating_avg a rating_count
 -- ============================================================
 
@@ -97,7 +142,7 @@ BEGIN
   WHERE id = NEW.rated_id;
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
 CREATE TRIGGER after_rating_insert
 AFTER INSERT OR UPDATE ON public.ratings
@@ -110,20 +155,59 @@ FOR EACH ROW EXECUTE FUNCTION update_user_rating();
 CREATE OR REPLACE FUNCTION handle_new_user()
 RETURNS TRIGGER AS $$
 BEGIN
-  INSERT INTO public.users (id, full_name, city, phone)
+  INSERT INTO public.users (id, full_name, city, phone, is_admin, is_verified)
   VALUES (
     NEW.id,
     COALESCE(NEW.raw_user_meta_data->>'full_name', 'Nový uživatel'),
     COALESCE(NEW.raw_user_meta_data->>'city', 'Mohelnice'),
-    NEW.raw_user_meta_data->>'phone'
+    NEW.raw_user_meta_data->>'phone',
+    FALSE,
+    FALSE
   );
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
 CREATE TRIGGER on_auth_user_created
 AFTER INSERT ON auth.users
 FOR EACH ROW EXECUTE FUNCTION handle_new_user();
+
+-- ============================================================
+-- FUNKCE: uživatel nesmí sám měnit privilegované sloupce
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION public.protect_user_privileged_columns()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NOT public.is_admin() THEN
+      NEW.is_admin := FALSE;
+      NEW.is_verified := FALSE;
+      NEW.rating_avg := 0;
+      NEW.rating_count := 0;
+    END IF;
+    RETURN NEW;
+  END IF;
+
+  IF NOT public.is_admin() THEN
+    NEW.id := OLD.id;
+    NEW.is_admin := OLD.is_admin;
+    NEW.is_verified := OLD.is_verified;
+    NEW.rating_avg := OLD.rating_avg;
+    NEW.rating_count := OLD.rating_count;
+    NEW.created_at := OLD.created_at;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER protect_user_privileged_columns
+BEFORE INSERT OR UPDATE ON public.users
+FOR EACH ROW EXECUTE FUNCTION public.protect_user_privileged_columns();
 
 -- ============================================================
 -- ROW LEVEL SECURITY (RLS)
@@ -132,63 +216,154 @@ FOR EACH ROW EXECUTE FUNCTION handle_new_user();
 ALTER TABLE public.users    ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.listings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.ratings  ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.posts    ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.replies  ENABLE ROW LEVEL SECURITY;
 
--- Users: veřejné čtení, vlastník může upravovat
+-- Users
 CREATE POLICY "Veřejné čtení profilů"
   ON public.users FOR SELECT USING (TRUE);
 
-CREATE POLICY "Úprava vlastního profilu"
-  ON public.users FOR UPDATE USING (auth.uid() = id);
+CREATE POLICY "Uživatel může vytvořit vlastní profil"
+  ON public.users FOR INSERT
+  WITH CHECK (auth.uid() = id AND is_admin = FALSE AND is_verified = FALSE);
 
--- Listings: veřejné čtení, vlastník CRUD
-CREATE POLICY "Veřejné čtení inzerátů"
-  ON public.listings FOR SELECT USING (is_active = TRUE);
+CREATE POLICY "Úprava vlastního profilu"
+  ON public.users FOR UPDATE
+  USING (auth.uid() = id)
+  WITH CHECK (auth.uid() = id);
+
+CREATE POLICY "Admin může upravit libovolný profil"
+  ON public.users FOR UPDATE
+  USING (public.is_admin())
+  WITH CHECK (public.is_admin());
+
+-- Phone is not selectable by anonymous clients
+REVOKE SELECT (phone) ON public.users FROM anon;
+
+-- Listings: veřejné aktivní, vlastník i neaktivní, admin vše
+CREATE POLICY "Čtení inzerátů"
+  ON public.listings FOR SELECT
+  USING (is_active = TRUE OR auth.uid() = user_id OR public.is_admin());
 
 CREATE POLICY "Přihlášený uživatel může vytvořit inzerát"
-  ON public.listings FOR INSERT WITH CHECK (auth.uid() = user_id);
+  ON public.listings FOR INSERT
+  WITH CHECK (auth.uid() = user_id);
 
 CREATE POLICY "Vlastník může upravit inzerát"
-  ON public.listings FOR UPDATE USING (auth.uid() = user_id);
+  ON public.listings FOR UPDATE
+  USING (auth.uid() = user_id)
+  WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "Admin může upravit inzerát"
+  ON public.listings FOR UPDATE
+  USING (public.is_admin())
+  WITH CHECK (public.is_admin());
 
 CREATE POLICY "Vlastník může smazat inzerát"
-  ON public.listings FOR DELETE USING (auth.uid() = user_id);
+  ON public.listings FOR DELETE
+  USING (auth.uid() = user_id);
 
--- Ratings: veřejné čtení, přihlášený může hodnotit
+CREATE POLICY "Admin může smazat inzerát"
+  ON public.listings FOR DELETE
+  USING (public.is_admin());
+
+-- Ratings
 CREATE POLICY "Veřejné čtení hodnocení"
   ON public.ratings FOR SELECT USING (TRUE);
 
 CREATE POLICY "Přihlášený uživatel může hodnotit"
-  ON public.ratings FOR INSERT WITH CHECK (auth.uid() = rater_id AND auth.uid() != rated_id);
+  ON public.ratings FOR INSERT
+  WITH CHECK (auth.uid() = rater_id AND auth.uid() != rated_id);
+
+-- Posts
+CREATE POLICY "Veřejné čtení příspěvků"
+  ON public.posts FOR SELECT USING (TRUE);
+
+CREATE POLICY "Přihlášený může vytvořit příspěvek"
+  ON public.posts FOR INSERT
+  WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "Vlastník může upravit příspěvek"
+  ON public.posts FOR UPDATE
+  USING (auth.uid() = user_id)
+  WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "Vlastník může smazat příspěvek"
+  ON public.posts FOR DELETE
+  USING (auth.uid() = user_id);
+
+CREATE POLICY "Admin může smazat příspěvek"
+  ON public.posts FOR DELETE
+  USING (public.is_admin());
+
+-- Replies
+CREATE POLICY "Veřejné čtení odpovědí"
+  ON public.replies FOR SELECT USING (TRUE);
+
+CREATE POLICY "Přihlášený může odpovědět"
+  ON public.replies FOR INSERT
+  WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "Vlastník může smazat odpověď"
+  ON public.replies FOR DELETE
+  USING (auth.uid() = user_id);
+
+CREATE POLICY "Admin může smazat odpověď"
+  ON public.replies FOR DELETE
+  USING (public.is_admin());
 
 -- ============================================================
--- STORAGE: bucket pro fotky inzerátů
+-- STORAGE: fotky inzerátů + avatary
 -- ============================================================
 
 INSERT INTO storage.buckets (id, name, public)
 VALUES ('listings-photos', 'listings-photos', TRUE)
 ON CONFLICT (id) DO NOTHING;
 
-CREATE POLICY "Veřejné čtení fotek"
-  ON storage.objects FOR SELECT USING (bucket_id = 'listings-photos');
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('avatars', 'avatars', TRUE)
+ON CONFLICT (id) DO NOTHING;
 
-CREATE POLICY "Přihlášený může nahrát fotky"
-  ON storage.objects FOR INSERT WITH CHECK (
-    bucket_id = 'listings-photos' AND auth.role() = 'authenticated'
+CREATE POLICY "Veřejné čtení fotek"
+  ON storage.objects FOR SELECT
+  USING (bucket_id IN ('listings-photos', 'avatars'));
+
+CREATE POLICY "Přihlášený může nahrát fotky inzerátu"
+  ON storage.objects FOR INSERT
+  WITH CHECK (
+    bucket_id = 'listings-photos'
+    AND auth.role() = 'authenticated'
+    AND (storage.foldername(name))[1] = auth.uid()::text
+  );
+
+CREATE POLICY "Přihlášený může nahrát avatar"
+  ON storage.objects FOR INSERT
+  WITH CHECK (
+    bucket_id = 'avatars'
+    AND auth.role() = 'authenticated'
+    AND (storage.foldername(name))[1] = auth.uid()::text
+  );
+
+CREATE POLICY "Vlastník může aktualizovat avatar"
+  ON storage.objects FOR UPDATE
+  USING (
+    bucket_id = 'avatars'
+    AND auth.uid()::text = (storage.foldername(name))[1]
+  )
+  WITH CHECK (
+    bucket_id = 'avatars'
+    AND auth.uid()::text = (storage.foldername(name))[1]
   );
 
 CREATE POLICY "Vlastník může smazat fotky"
-  ON storage.objects FOR DELETE USING (
-    bucket_id = 'listings-photos' AND auth.uid()::text = (storage.foldername(name))[1]
+  ON storage.objects FOR DELETE
+  USING (
+    bucket_id IN ('listings-photos', 'avatars')
+    AND auth.uid()::text = (storage.foldername(name))[1]
   );
 
 -- ============================================================
--- SEED DATA: ukázkové inzeráty (volitelné)
+-- Kategorie jsou definovány na frontendu:
+-- 'elektronika' | 'obleceni' | 'nabytek' | 'auto-moto' | 'dum-zahrada'
+-- 'sport' | 'deti-hracky' | 'knihy' | 'zvirata' | 'sluzby' | 'ostatni'
 -- ============================================================
-
--- Kategorie jsou definovány na frontendu, tady jen pro přehled:
--- 'Elektronika' | 'Oblečení' | 'Nábytek' | 'Auto-moto' | 'Dům a zahrada'
--- 'Sport' | 'Děti a hračky' | 'Knihy' | 'Zvířata' | 'Služby' | 'Ostatní'
-
--- Obce do 20 km od Mohelnice:
--- Mohelnice, Zábřeh, Šumperk, Postřelmov, Úsov, Loštice,
--- Litovel, Moravičany, Mírov, Pavlov, Doubravice, Třeština

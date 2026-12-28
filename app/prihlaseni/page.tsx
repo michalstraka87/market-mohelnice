@@ -5,10 +5,11 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { safeInternalPath } from '@/lib/safe-redirect'
 
 export default function PrihlaseniPage() {
   const searchParams = useSearchParams()
-  const redirect = searchParams.get('redirect') || '/'
+  const redirect = safeInternalPath(searchParams.get('redirect'), '/')
   const authError = searchParams.get('error')
   const supabase = createClient()
 
@@ -22,8 +23,8 @@ export default function PrihlaseniPage() {
 
   // Pokud je uživatel už přihlášený, přesměruj ho
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) window.location.href = redirect
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (user) window.location.href = redirect
     })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 

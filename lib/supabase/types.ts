@@ -34,6 +34,7 @@ export type Database = {
           created_at?: string
         }
         Update: Partial<Database['public']['Tables']['users']['Insert']>
+        Relationships: []
       }
       listings: {
         Row: {
@@ -73,6 +74,15 @@ export type Database = {
           created_at?: string
         }
         Update: Partial<Database['public']['Tables']['listings']['Insert']>
+        Relationships: [
+          {
+            foreignKeyName: 'listings_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'users'
+            referencedColumns: ['id']
+          }
+        ]
       }
       comments: {
         Row: {
@@ -90,6 +100,7 @@ export type Database = {
           created_at?: string
         }
         Update: Partial<Database['public']['Tables']['comments']['Insert']>
+        Relationships: []
       }
       ratings: {
         Row: {
@@ -111,14 +122,57 @@ export type Database = {
           created_at?: string
         }
         Update: Partial<Database['public']['Tables']['ratings']['Insert']>
+        Relationships: []
+      }
+      posts: {
+        Row: {
+          id: string
+          user_id: string
+          title: string
+          text: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          title: string
+          text: string
+          created_at?: string
+        }
+        Update: Partial<Database['public']['Tables']['posts']['Insert']>
+        Relationships: []
+      }
+      replies: {
+        Row: {
+          id: string
+          post_id: string
+          user_id: string
+          text: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          post_id: string
+          user_id: string
+          text: string
+          created_at?: string
+        }
+        Update: Partial<Database['public']['Tables']['replies']['Insert']>
+        Relationships: []
       }
     }
     Views: {}
-    Functions: {}
+    Functions: {
+      is_admin: {
+        Args: Record<string, never>
+        Returns: boolean
+      }
+    }
     Enums: {
       price_type_enum: PriceType
       symbolic_price_enum: SymbolicPrice
     }
+    CompositeTypes: {}
   }
 }
 
@@ -158,5 +212,5 @@ export type CommentWithUser = CommentRow & {
 
 // Listing s připojeným profilem uživatele
 export type ListingWithUser = ListingRow & {
-  users: Pick<UserRow, 'id' | 'full_name' | 'avatar_url' | 'rating_avg' | 'rating_count' | 'city' | 'phone' | 'is_verified'>
+  users: Pick<UserRow, 'id' | 'full_name' | 'avatar_url' | 'rating_avg' | 'rating_count' | 'city' | 'is_verified'>
 }

@@ -26,7 +26,7 @@ Komunitní online marketplace pro město Mohelnice a okolí. Lidi si výměňuj�
 
 Stručně:
 1. Vytvoř projekt na supabase.com (zdarma)
-2. Nahraje `supabase/schema.sql` do SQL Editor
+2. Nahraje `supabase/schema.sql` do SQL Editor (u existující DB i `supabase/security-hardening.sql`)
 3. Zkopíruj Supabase URL + API key do `.env.local`
 4. Spusť `npm run dev` na http://localhost:3000
 5. Deploy на Vercel (2 kliky, zdarma)
