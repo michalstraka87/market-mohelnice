@@ -1,6 +1,7 @@
 -- ============================================================
 -- Market Mohelnice — security hardening for an existing database
 -- Run in the Supabase SQL Editor after deploying the matching app changes.
+-- Then run supabase/launch-features.sql.
 -- Idempotent where practical. Does not print or require any secrets.
 -- ============================================================
 

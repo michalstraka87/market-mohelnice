@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import type { PostWithUser, ReplyWithUser } from '@/lib/supabase/types'
+import ReportButton from '@/components/ReportButton'
 
 export default function PostDetailPage() {
   const { id }   = useParams<{ id: string }>()
@@ -114,6 +115,9 @@ export default function PostDetailPage() {
           <span>{post.users?.full_name}</span>
           <span>·</span>
           <span>{postDate}</span>
+        </div>
+        <div className="mt-3">
+          <ReportButton targetType="post" targetId={post.id} redirectPath={`/diskuze/${post.id}`} />
         </div>
       </div>
 

@@ -14,6 +14,16 @@ export const CATEGORIES = [
 
 export type CategoryId = (typeof CATEGORIES)[number]['id']
 
+export function categoryLabel(category: string | null | undefined): string {
+  if (!category) return 'Ostatní'
+  const match = CATEGORIES.find(c => c.id === category || c.label === category)
+  return match?.label ?? category
+}
+
+export const LISTING_TTL_DAYS = 30
+export const BLOCK_MIN_RATINGS = 3
+export const BLOCK_MAX_AVG = 2
+
 export const CITIES = [
   'Mohelnice',
   'Zábřeh',

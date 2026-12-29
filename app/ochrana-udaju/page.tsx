@@ -1,0 +1,65 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+
+export const metadata: Metadata = {
+  title: 'Zásady ochrany osobních údajů — Market Mohelnice',
+}
+
+export default function OchranaUdajuPage() {
+  return (
+    <div className="max-w-3xl mx-auto px-4 py-12">
+      <h1 className="text-3xl font-bold text-gray-900 mb-6">Zásady ochrany osobních údajů</h1>
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8 space-y-4 text-sm text-gray-600 leading-relaxed">
+        <p>
+          Tyto zásady popisují, jak Market Mohelnice zpracovává osobní údaje uživatelů
+          komunitního bazaru pro Mohelnici a okolí.
+        </p>
+
+        <h2 className="text-lg font-semibold text-gray-900 pt-2">Správce údajů</h2>
+        <p>
+          Správce: <strong>[DOPLNIT jméno / název provozovatele]</strong><br />
+          Kontakt: <strong>[DOPLNIT e-mail provozovatele]</strong><br />
+          Adresa: <strong>[DOPLNIT adresu provozovatele]</strong>
+        </p>
+
+        <h2 className="text-lg font-semibold text-gray-900 pt-2">Jaké údaje zpracováváme</h2>
+        <ul className="list-disc pl-5 space-y-1">
+          <li>Registrační údaje: jméno, e-mail, město, volitelně telefon a profilová fotka.</li>
+          <li>Obsah, který vložíš: inzeráty, fotky, příspěvky v diskuzi, hodnocení a nahlášení.</li>
+          <li>Technické údaje nutné pro přihlášení a bezpečnost účtu.</li>
+        </ul>
+
+        <h2 className="text-lg font-semibold text-gray-900 pt-2">Účel a právní základ</h2>
+        <p>
+          Údaje používáme k provozování účtu, zveřejnění inzerátů, kontaktu mezi zájemcem
+          a prodávajícím, moderaci a ochraně komunity. Právním základem je plnění smlouvy
+          (podmínky používání), oprávněný zájem na bezpečném provozu a u registrace také
+          tvůj souhlas.
+        </p>
+
+        <h2 className="text-lg font-semibold text-gray-900 pt-2">Komu údaje předáváme</h2>
+        <p>
+          Telefon prodávajícího se zobrazí až přihlášenému zájemci. Provozní zpracovatelé
+          jsou poskytovatel hostingu Vercel a databáze/úložiště Supabase. Údaje neprodáváme.
+        </p>
+
+        <h2 className="text-lg font-semibold text-gray-900 pt-2">Cookies</h2>
+        <p>
+          Používáme jen nezbytné cookies pro přihlášení a udržení relace. Reklamní ani
+          analytické cookies třetích stran nenasazujeme.
+        </p>
+
+        <h2 className="text-lg font-semibold text-gray-900 pt-2">Doba uložení a tvoje práva</h2>
+        <p>
+          Údaje držíme po dobu existence účtu a poté po dobu nutnou k ochraně práv.
+          Máš právo na přístup, opravu, výmaz, omezení zpracování, námitku a stížnost
+          u Úřadu pro ochranu osobních údajů. Žádosti posílej na [DOPLNIT e-mail provozovatele].
+        </p>
+
+        <p>
+          Související dokument: <Link href="/podminky" className="underline">Podmínky používání</Link>
+        </p>
+      </div>
+    </div>
+  )
+}

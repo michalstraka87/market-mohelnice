@@ -14,6 +14,7 @@ export default function RegistracePage() {
   const [password, setPassword]   = useState('')
   const [city, setCity]           = useState('')
   const [phone, setPhone]         = useState('')
+  const [consent, setConsent]     = useState(false)
   const [error, setError]         = useState('')
   const [loading, setLoading]     = useState(false)
   const [done, setDone]           = useState(false)
@@ -24,6 +25,10 @@ export default function RegistracePage() {
 
     if (password.length < 8) {
       setError('Heslo musí mít alespoň 8 znaků.')
+      return
+    }
+    if (!consent) {
+      setError('Pro registraci je potřeba souhlasit s podmínkami a zásadami ochrany údajů.')
       return
     }
 
@@ -187,6 +192,22 @@ export default function RegistracePage() {
               style={ringStyle}
             />
           </div>
+
+          <label className="flex items-start gap-2 text-xs text-gray-600">
+            <input
+              type="checkbox"
+              checked={consent}
+              onChange={e => setConsent(e.target.checked)}
+              className="mt-0.5"
+              required
+            />
+            <span>
+              Souhlasím s{' '}
+              <Link href="/podminky" className="underline" style={{ color: '#E84040' }}>podmínkami používání</Link>
+              {' '}a{' '}
+              <Link href="/ochrana-udaju" className="underline" style={{ color: '#E84040' }}>zásadami ochrany osobních údajů</Link>.
+            </span>
+          </label>
 
           <button
             type="submit"

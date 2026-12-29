@@ -30,11 +30,17 @@ export default function RootLayout({
           </main>
           <footer className="bg-white border-t border-gray-200 py-6 mt-12">
             <div className="max-w-6xl mx-auto px-4 text-center text-sm text-gray-500 space-y-2">
-              <div className="flex justify-center gap-6">
+              <div className="flex justify-center gap-4 flex-wrap">
                 <a href="/" className="hover:text-gray-700 transition-colors">Marketplace</a>
                 <a href="/o-nas" className="hover:text-gray-700 transition-colors">O nás</a>
+                <a href="/podminky" className="hover:text-gray-700 transition-colors">Podmínky</a>
+                <a href="/ochrana-udaju" className="hover:text-gray-700 transition-colors">Ochrana údajů</a>
               </div>
-              <p>© 2025 Market Mohelnice — <a href="/o-nas" className="hover:text-gray-700 transition-colors">Komunitní</a> bazar pro Mohelnici a okolí</p>
+              <p>© 2026 Market Mohelnice — <a href="/o-nas" className="hover:text-gray-700 transition-colors">Komunitní</a> bazar pro Mohelnici a okolí</p>
+              <p className="text-xs text-gray-400">
+                Používáme jen nezbytné cookies pro přihlášení. Podrobnosti jsou v{' '}
+                <a href="/ochrana-udaju" className="underline hover:text-gray-600">zásadách ochrany údajů</a>.
+              </p>
             </div>
           </footer>
         </ToastProvider>

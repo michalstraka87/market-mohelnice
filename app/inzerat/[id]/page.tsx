@@ -2,11 +2,14 @@ import { createClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
-import { PRICE_TYPE_LABELS } from '@/lib/constants'
+import { categoryLabel } from '@/lib/constants'
 import ContactButton from './ContactButton'
 import PhotoGallery from './PhotoGallery'
 import ListingMap from './ListingMap'
+import RatingForm from './RatingForm'
+import ReportButton from '@/components/ReportButton'
 import type { ListingWithUser } from '@/lib/supabase/types'
+import { isListingExpired } from '@/lib/search'
 
 interface PageProps {
   params: Promise<{ id: string }>
@@ -54,15 +57,40 @@ export default async function ListingDetailPage({ params }: PageProps) {
   const { id } = await params
   const supabase = await createClient()
 
-  const { data: listing } = await supabase
+  const listingSelect = '*, users(id, full_name, avatar_url, rating_avg, rating_count, city, is_verified, is_blocked)'
+  let { data: listing } = await supabase
     .from('listings')
-    .select('*, users(id, full_name, avatar_url, rating_avg, rating_count, city, is_verified)')
+    .select(listingSelect)
     .eq('id', id)
     .single()
+
+  if (!listing) {
+    const fallback = await supabase
+      .from('listings')
+      .select('*, users(id, full_name, avatar_url, rating_avg, rating_count, city, is_verified)')
+      .eq('id', id)
+      .single()
+    listing = fallback.data as typeof listing
+  }
 
   if (!listing) notFound()
 
   const l = listing as ListingWithUser
+  const { data: { user } } = await supabase.auth.getUser()
+  const isOwner = user?.id === l.user_id
+  const expired = isListingExpired(l.expires_at)
+
+  if ((expired || l.users?.is_blocked) && !isOwner) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-16 text-center">
+        <p className="text-gray-500">Tento inzerát už není veřejně dostupný.</p>
+        <Link href="/" className="inline-block mt-4 text-sm font-medium" style={{ color: '#E84040' }}>
+          ← Zpět na marketplace
+        </Link>
+      </div>
+    )
+  }
+
   const price = formatPrice(l)
   const seller = l.users
 
@@ -78,7 +106,7 @@ export default async function ListingDetailPage({ params }: PageProps) {
       <nav className="text-sm text-gray-400 mb-4 flex items-center gap-1">
         <Link href="/" className="hover:text-gray-600">Marketplace</Link>
         <span>/</span>
-        <span className="text-gray-600">{l.category}</span>
+        <span className="text-gray-600">{categoryLabel(l.category)}</span>
         <span>/</span>
         <span className="text-gray-900 font-medium truncate max-w-[200px]">{l.title}</span>
       </nav>
@@ -93,11 +121,18 @@ export default async function ListingDetailPage({ params }: PageProps) {
           <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
             <div className="flex items-start justify-between gap-4 mb-3">
               <h1 className="text-2xl font-bold text-gray-900 leading-tight">{l.title}</h1>
-              {l.is_sold && (
-                <span className="flex-shrink-0 bg-gray-100 text-gray-600 text-sm font-medium px-3 py-1 rounded-full">
-                  Prodáno
-                </span>
-              )}
+              <div className="flex gap-2 flex-shrink-0">
+                {expired && (
+                  <span className="bg-yellow-100 text-yellow-700 text-sm font-medium px-3 py-1 rounded-full">
+                    Vypršel
+                  </span>
+                )}
+                {l.is_sold && (
+                  <span className="bg-gray-100 text-gray-600 text-sm font-medium px-3 py-1 rounded-full">
+                    Prodáno
+                  </span>
+                )}
+              </div>
             </div>
 
             <p className={`text-3xl font-bold mb-4 ${price.color}`}>{price.label}</p>
@@ -106,7 +141,7 @@ export default async function ListingDetailPage({ params }: PageProps) {
               <span>📅 {createdDate}</span>
               <span>📍 {l.transfer_location || l.users?.city || 'Mohelnice'}</span>
               <span className="bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">
-                {l.category}
+                {categoryLabel(l.category)}
               </span>
             </div>
 
@@ -185,6 +220,16 @@ export default async function ListingDetailPage({ params }: PageProps) {
           <ContactButton
             listingTitle={l.title}
             listingId={l.id}
+          />
+
+          {seller?.id && (
+            <RatingForm sellerId={seller.id} listingId={l.id} />
+          )}
+
+          <ReportButton
+            targetType="listing"
+            targetId={l.id}
+            redirectPath={`/inzerat/${l.id}`}
           />
 
           {/* Varování bezpečnost */}

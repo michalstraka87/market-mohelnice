@@ -1,7 +1,9 @@
 -- ============================================================
 -- Mohelnice Marketplace — Database Schema
 -- Spusť tento soubor v Supabase SQL Editoru
--- Pro existující databázi použij také supabase/security-hardening.sql
+-- Pro existující databázi spusť v tomto pořadí:
+--   1) supabase/security-hardening.sql
+--   2) supabase/launch-features.sql
 -- ============================================================
 
 -- Povolit UUID extension
@@ -35,6 +37,7 @@ CREATE TABLE public.users (
   preferred_transfer_location TEXT DEFAULT 'Mohelnice',
   is_verified   BOOLEAN NOT NULL DEFAULT FALSE,
   is_admin      BOOLEAN NOT NULL DEFAULT FALSE,
+  is_blocked    BOOLEAN NOT NULL DEFAULT FALSE,
   rating_avg    NUMERIC(3, 2) NOT NULL DEFAULT 0,
   rating_count  INTEGER NOT NULL DEFAULT 0,
   created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -68,6 +71,7 @@ CREATE INDEX listings_category_idx    ON public.listings (category);
 CREATE INDEX listings_is_active_idx   ON public.listings (is_active);
 CREATE INDEX listings_user_id_idx     ON public.listings (user_id);
 CREATE INDEX listings_created_at_idx  ON public.listings (created_at DESC);
+CREATE INDEX listings_expires_at_idx  ON public.listings (expires_at);
 CREATE INDEX listings_search_idx      ON public.listings USING GIN (to_tsvector('simple', title || ' ' || description));
 
 -- ============================================================
@@ -82,7 +86,7 @@ CREATE TABLE public.ratings (
   score       SMALLINT NOT NULL CHECK (score BETWEEN 1 AND 5),
   comment     TEXT,
   created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  UNIQUE (rater_id, listing_id)
+  UNIQUE (rater_id, rated_id)
 );
 
 -- ============================================================
@@ -107,6 +111,23 @@ CREATE TABLE public.replies (
 
 CREATE INDEX posts_created_at_idx ON public.posts (created_at DESC);
 CREATE INDEX replies_post_id_idx  ON public.replies (post_id);
+
+-- ============================================================
+-- TABULKA: reports (nahlášení inzerátů a příspěvků)
+-- ============================================================
+
+CREATE TABLE public.reports (
+  id           UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  reporter_id  UUID NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+  target_type  TEXT NOT NULL CHECK (target_type IN ('listing', 'post')),
+  target_id    UUID NOT NULL,
+  reason       TEXT NOT NULL,
+  details      TEXT,
+  status       TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'resolved', 'dismissed')),
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX reports_status_idx ON public.reports (status, created_at DESC);
 
 -- ============================================================
 -- FUNKCE: admin helper (SECURITY DEFINER, bez RLS rekurze)
@@ -134,18 +155,28 @@ GRANT EXECUTE ON FUNCTION public.is_admin() TO authenticated, anon;
 
 CREATE OR REPLACE FUNCTION update_user_rating()
 RETURNS TRIGGER AS $$
+DECLARE
+  target UUID;
+  avg_score NUMERIC;
+  cnt INTEGER;
 BEGIN
+  target := COALESCE(NEW.rated_id, OLD.rated_id);
+  SELECT AVG(score), COUNT(*) INTO avg_score, cnt
+  FROM public.ratings WHERE rated_id = target;
+
   UPDATE public.users
   SET
-    rating_avg   = (SELECT AVG(score) FROM public.ratings WHERE rated_id = NEW.rated_id),
-    rating_count = (SELECT COUNT(*)   FROM public.ratings WHERE rated_id = NEW.rated_id)
-  WHERE id = NEW.rated_id;
-  RETURN NEW;
+    rating_avg   = COALESCE(avg_score, 0),
+    rating_count = COALESCE(cnt, 0),
+    is_blocked   = (COALESCE(cnt, 0) >= 3 AND COALESCE(avg_score, 0) <= 2)
+  WHERE id = target;
+
+  RETURN COALESCE(NEW, OLD);
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
 CREATE TRIGGER after_rating_insert
-AFTER INSERT OR UPDATE ON public.ratings
+AFTER INSERT OR UPDATE OR DELETE ON public.ratings
 FOR EACH ROW EXECUTE FUNCTION update_user_rating();
 
 -- ============================================================
@@ -187,6 +218,7 @@ BEGIN
     IF NOT public.is_admin() THEN
       NEW.is_admin := FALSE;
       NEW.is_verified := FALSE;
+      NEW.is_blocked := FALSE;
       NEW.rating_avg := 0;
       NEW.rating_count := 0;
     END IF;
@@ -197,6 +229,7 @@ BEGIN
     NEW.id := OLD.id;
     NEW.is_admin := OLD.is_admin;
     NEW.is_verified := OLD.is_verified;
+    NEW.is_blocked := OLD.is_blocked;
     NEW.rating_avg := OLD.rating_avg;
     NEW.rating_count := OLD.rating_count;
     NEW.created_at := OLD.created_at;
@@ -218,6 +251,7 @@ ALTER TABLE public.listings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.ratings  ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.posts    ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.replies  ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.reports  ENABLE ROW LEVEL SECURITY;
 
 -- Users
 CREATE POLICY "Veřejné čtení profilů"
@@ -274,6 +308,24 @@ CREATE POLICY "Veřejné čtení hodnocení"
 CREATE POLICY "Přihlášený uživatel může hodnotit"
   ON public.ratings FOR INSERT
   WITH CHECK (auth.uid() = rater_id AND auth.uid() != rated_id);
+
+CREATE POLICY "Autor může upravit své hodnocení"
+  ON public.ratings FOR UPDATE
+  USING (auth.uid() = rater_id)
+  WITH CHECK (auth.uid() = rater_id AND auth.uid() != rated_id);
+
+CREATE POLICY "Přihlášený může nahlásit obsah"
+  ON public.reports FOR INSERT
+  WITH CHECK (auth.uid() = reporter_id);
+
+CREATE POLICY "Vlastní nahlášení"
+  ON public.reports FOR SELECT
+  USING (auth.uid() = reporter_id OR public.is_admin());
+
+CREATE POLICY "Admin upraví nahlášení"
+  ON public.reports FOR UPDATE
+  USING (public.is_admin())
+  WITH CHECK (public.is_admin());
 
 -- Posts
 CREATE POLICY "Veřejné čtení příspěvků"

@@ -65,11 +65,25 @@ export default function PridatPage() {
       }
 
       // Zajisti existenci řádku v public.users (pokud chybí, vytvoř ho)
-      const { data: existingProfile } = await (supabase as any)
+      let { data: existingProfile } = await (supabase as any)
         .from('users')
-        .select('id')
+        .select('id, is_blocked')
         .eq('id', user.id)
         .single()
+
+      if (!existingProfile) {
+        const fallback = await (supabase as any)
+          .from('users')
+          .select('id')
+          .eq('id', user.id)
+          .single()
+        existingProfile = fallback.data
+      }
+
+      if (existingProfile?.is_blocked) {
+        showToast('Účet je zablokovaný kvůli nízkému hodnocení. Nový inzerát nelze přidat.', 'error')
+        return
+      }
 
       if (!existingProfile) {
         const meta = user.user_metadata ?? {}

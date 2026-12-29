@@ -5,9 +5,10 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { useToast } from '@/components/ui/ToastProvider'
-import type { UserRow, ListingRow, PostRow } from '@/lib/supabase/types'
+import type { UserRow, ListingRow, PostRow, ReportRow } from '@/lib/supabase/types'
+import { categoryLabel } from '@/lib/constants'
 
-type Tab = 'inzeraty' | 'uzivatele' | 'diskuze'
+type Tab = 'inzeraty' | 'uzivatele' | 'diskuze' | 'hlaseni'
 
 type AdminListing = ListingRow & { users: Pick<UserRow, 'full_name'> }
 type AdminPost    = PostRow    & { users: Pick<UserRow, 'full_name'>; replies: { count: number }[] }
@@ -20,6 +21,8 @@ export default function AdminPage() {
   const [listings, setListings] = useState<AdminListing[]>([])
   const [users, setUsers]       = useState<UserRow[]>([])
   const [posts, setPosts]       = useState<AdminPost[]>([])
+  const [reports, setReports]   = useState<ReportRow[]>([])
+  const [reportsReady, setReportsReady] = useState(true)
   const [loading, setLoading]   = useState(true)
 
   const loadAll = useCallback(async () => {
@@ -33,7 +36,7 @@ export default function AdminPage() {
       .from('users').select('is_admin').eq('id', user.id).single()
     if (!profile?.is_admin) { window.location.href = '/'; return }
 
-    const [{ data: l }, { data: u }, { data: p }] = await Promise.all([
+    const [{ data: l }, { data: u }, { data: p }, reportsRes] = await Promise.all([
       (supabase as any)
         .from('listings')
         .select('*, users(full_name)')
@@ -47,10 +50,21 @@ export default function AdminPage() {
         .from('posts')
         .select('*, users(full_name), replies(count)')
         .order('created_at', { ascending: false }),
+      (supabase as any)
+        .from('reports')
+        .select('*')
+        .order('created_at', { ascending: false }),
     ])
     setListings(l ?? [])
     setUsers(u ?? [])
     setPosts(p ?? [])
+    if (reportsRes.error) {
+      setReports([])
+      setReportsReady(false)
+    } else {
+      setReports(reportsRes.data ?? [])
+      setReportsReady(true)
+    }
     setLoading(false)
   }, [supabase])
 
@@ -93,10 +107,37 @@ export default function AdminPage() {
     setUsers(prev => prev.map(u => u.id === user.id ? { ...u, is_admin: !u.is_admin } : u))
   }
 
+  const toggleBlocked = async (user: UserRow) => {
+    const next = !user.is_blocked
+    if (!confirm(next ? 'Zablokovat uživatele?' : 'Odblokovat uživatele?')) return
+    const { error } = await (supabase as any)
+      .from('users')
+      .update({ is_blocked: next })
+      .eq('id', user.id)
+    if (error) { showToast('Blokaci se nepodařilo změnit', 'error'); return }
+    setUsers(prev => prev.map(u => u.id === user.id ? { ...u, is_blocked: next } : u))
+  }
+
+  const updateReport = async (id: string, status: ReportRow['status']) => {
+    const { error } = await (supabase as any).from('reports').update({ status }).eq('id', id)
+    if (error) { showToast('Hlášení se nepodařilo upravit', 'error'); return }
+    setReports(prev => prev.map(r => r.id === id ? { ...r, status } : r))
+  }
+
+  const deleteReportedTarget = async (report: ReportRow) => {
+    if (!confirm('Smazat nahlášený obsah?')) return
+    const table = report.target_type === 'listing' ? 'listings' : 'posts'
+    const { error } = await (supabase as any).from(table).delete().eq('id', report.target_id)
+    if (error) { showToast('Obsah se nepodařilo smazat', 'error'); return }
+    await updateReport(report.id, 'resolved')
+    showToast('Obsah smazán', 'success')
+  }
+
   const TABS: { key: Tab; label: string; count: number }[] = [
     { key: 'inzeraty',  label: 'Inzeráty',  count: listings.length },
     { key: 'uzivatele', label: 'Uživatelé', count: users.length },
     { key: 'diskuze',   label: 'Diskuze',   count: posts.length },
+    { key: 'hlaseni',   label: 'Hlášení',   count: reports.filter(r => r.status === 'open').length },
   ]
 
   return (
@@ -142,7 +183,7 @@ export default function AdminPage() {
                       {l.title}
                     </Link>
                     <p className="text-xs text-gray-400">
-                      {l.users?.full_name} · {new Date(l.created_at).toLocaleDateString('cs-CZ')}
+                      {l.users?.full_name} · {categoryLabel(l.category)} · {new Date(l.created_at).toLocaleDateString('cs-CZ')}
                     </p>
                   </div>
                   <div className="flex items-center gap-2 flex-shrink-0">
@@ -186,6 +227,7 @@ export default function AdminPage() {
                       <p className="font-medium text-gray-900">{u.full_name}</p>
                       {u.is_admin && <span className="text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded-full font-medium">Admin</span>}
                       {u.is_verified && <span className="text-xs bg-green-100 text-green-600 px-2 py-0.5 rounded-full">Ověřený</span>}
+                      {u.is_blocked && <span className="text-xs bg-gray-200 text-gray-700 px-2 py-0.5 rounded-full">Zablokován</span>}
                     </div>
                     <p className="text-xs text-gray-400">
                       📍 {u.city} · registrován {new Date(u.created_at).toLocaleDateString('cs-CZ')}
@@ -201,6 +243,12 @@ export default function AdminPage() {
                       }`}
                     >
                       {u.is_admin ? 'Odebrat admina' : 'Udělat admina'}
+                    </button>
+                    <button
+                      onClick={() => toggleBlocked(u)}
+                      className="text-xs px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors"
+                    >
+                      {u.is_blocked ? 'Odblokovat' : 'Zablokovat'}
                     </button>
                   </div>
                 </div>
@@ -232,6 +280,63 @@ export default function AdminPage() {
                 </div>
               ))}
               {posts.length === 0 && <p className="text-center text-gray-400 py-12">Žádné příspěvky</p>}
+            </div>
+          )}
+
+          {tab === 'hlaseni' && (
+            <div className="space-y-2">
+              {!reportsReady && (
+                <p className="text-sm text-amber-700 bg-amber-50 border border-amber-100 rounded-xl p-4">
+                  Tabulka hlášení ještě není v databázi. Spusť supabase/launch-features.sql.
+                </p>
+              )}
+              {reports.map(r => (
+                <div key={r.id} className="bg-white rounded-xl border border-gray-100 shadow-sm p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="font-medium text-gray-900">{r.reason}</p>
+                      <p className="text-xs text-gray-400 mt-1">
+                        {r.target_type === 'listing' ? 'Inzerát' : 'Příspěvek'} · {r.status} · {new Date(r.created_at).toLocaleDateString('cs-CZ')}
+                      </p>
+                      {r.details && <p className="text-sm text-gray-600 mt-2">{r.details}</p>}
+                      <Link
+                        href={r.target_type === 'listing' ? `/inzerat/${r.target_id}` : `/diskuze/${r.target_id}`}
+                        className="text-xs mt-2 inline-block"
+                        style={{ color: '#E84040' }}
+                      >
+                        Otevřít obsah
+                      </Link>
+                    </div>
+                    <div className="flex flex-col gap-2">
+                      {r.status === 'open' && (
+                        <>
+                          <button
+                            onClick={() => updateReport(r.id, 'resolved')}
+                            className="text-xs px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600"
+                          >
+                            Vyřešit
+                          </button>
+                          <button
+                            onClick={() => updateReport(r.id, 'dismissed')}
+                            className="text-xs px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600"
+                          >
+                            Zamítnout
+                          </button>
+                          <button
+                            onClick={() => deleteReportedTarget(r)}
+                            className="text-xs px-3 py-1.5 rounded-lg border border-red-100 text-red-500"
+                          >
+                            Smazat obsah
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+              {reportsReady && reports.length === 0 && (
+                <p className="text-center text-gray-400 py-12">Žádná hlášení</p>
+              )}
             </div>
           )}
         </>
