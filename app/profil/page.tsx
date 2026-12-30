@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback, useRef } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { createClient } from '@/lib/supabase/client'
+import { completeSignOut } from '@/lib/auth-sign-out'
 import { useToast } from '@/components/ui/ToastProvider'
 import type { UserRow, ListingRow } from '@/lib/supabase/types'
 import { AVATAR_MAX_BYTES, isAllowedImage, safeImageExtension } from '@/lib/uploads'
@@ -207,7 +208,7 @@ export default function ProfilPage() {
   }
 
   const handleSignOut = async () => {
-    await supabase.auth.signOut()
+    await completeSignOut(supabase)
     window.location.href = '/'
   }
 

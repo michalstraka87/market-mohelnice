@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
+import { mapAuthError } from '@/lib/auth-errors'
 
 export default function ZapomenutehesloPage() {
   const supabase = createClient()
@@ -21,7 +22,7 @@ export default function ZapomenutehesloPage() {
     })
 
     if (error) {
-      setError('Nepodařilo se odeslat e-mail. Zkontroluj adresu a zkus to znovu.')
+      setError(mapAuthError(error, 'Nepodařilo se odeslat e-mail. Zkontroluj adresu a zkus to znovu.'))
       setLoading(false)
       return
     }

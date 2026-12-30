@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
+import { mapAuthError } from '@/lib/auth-errors'
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://marketmohelnice.cz'
 
@@ -50,11 +51,7 @@ export default function RegistracePage() {
       })
 
       if (error) {
-        if (error.message.includes('already registered') || error.message.includes('already been registered')) {
-          setError('Tento e-mail je již zaregistrovaný. Přihlaš se.')
-        } else {
-          setError(`Chyba při registraci: ${error.message}`)
-        }
+        setError(mapAuthError(error, 'Registrace se nepovedla. Zkus to znovu.'))
         return
       }
 
