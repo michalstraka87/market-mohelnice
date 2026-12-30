@@ -6,19 +6,19 @@ import Image from 'next/image'
 import { useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { safeInternalPath } from '@/lib/safe-redirect'
+import { loginQueryNotice, mapAuthError } from '@/lib/auth-errors'
 
 export default function PrihlaseniPage() {
   const searchParams = useSearchParams()
   const redirect = safeInternalPath(searchParams.get('redirect'), '/')
-  const authError = searchParams.get('error')
+  const notice = loginQueryNotice(searchParams.get('error'), searchParams.get('reset'))
   const supabase = createClient()
 
   const [email, setEmail]               = useState('')
   const [password, setPassword]         = useState('')
   const [showPassword, setShowPassword] = useState(false)
-  const [error, setError]               = useState(
-    authError ? 'Přihlášení selhalo. Zkus to znovu.' : ''
-  )
+  const [error, setError]               = useState(notice.error)
+  const [success, setSuccess]           = useState(notice.success)
   const [loading, setLoading] = useState(false)
 
   // Pokud je uživatel už přihlášený, přesměruj ho
@@ -31,13 +31,14 @@ export default function PrihlaseniPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
+    setSuccess('')
     setLoading(true)
 
     try {
       const { data, error } = await supabase.auth.signInWithPassword({ email, password })
 
       if (error) {
-        setError('Nesprávný e-mail nebo heslo.')
+        setError(mapAuthError(error, 'Nesprávný e-mail nebo heslo.'))
         return
       }
 
@@ -78,6 +79,12 @@ export default function PrihlaseniPage() {
           onSubmit={handleSubmit}
           className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4"
         >
+          {success && (
+            <div className="bg-green-50 border border-green-200 text-green-700 text-sm rounded-lg px-4 py-3">
+              {success}
+            </div>
+          )}
+
           {error && (
             <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-4 py-3">
               {error}

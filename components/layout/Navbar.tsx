@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { completeSignOut } from '@/lib/auth-sign-out'
 import { useEffect, useState } from 'react'
 import type { User } from '@supabase/supabase-js'
 
@@ -11,6 +12,7 @@ export default function Navbar() {
   const [user, setUser]       = useState<User | null>(null)
   const [isAdmin, setIsAdmin] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
   const supabase = createClient()
 
   // onAuthStateChange musí být SYNCHRONNÍ — async callback drží auth lock
@@ -35,8 +37,10 @@ export default function Navbar() {
   // Zavři menu při změně stránky
   useEffect(() => { setMenuOpen(false) }, [pathname])
 
-  const handleSignOut = () => {
-    supabase.auth.signOut()
+  const handleSignOut = async () => {
+    if (signingOut) return
+    setSigningOut(true)
+    await completeSignOut(supabase)
     window.location.href = '/'
   }
 
@@ -84,10 +88,11 @@ export default function Navbar() {
                 </Link>
                 <button
                   onClick={handleSignOut}
-                  className="text-sm font-medium text-white px-4 py-2 rounded-full transition-opacity hover:opacity-90"
+                  disabled={signingOut}
+                  className="text-sm font-medium text-white px-4 py-2 rounded-full transition-opacity hover:opacity-90 disabled:opacity-60"
                   style={{ backgroundColor: '#E84040' }}
                 >
-                  Odhlásit
+                  {signingOut ? 'Odhlašuji...' : 'Odhlásit'}
                 </button>
               </div>
             ) : (
@@ -149,10 +154,11 @@ export default function Navbar() {
               </Link>
               <button
                 onClick={handleSignOut}
-                className="w-full text-center px-3 py-2.5 rounded-xl text-sm font-medium text-white transition-opacity hover:opacity-90"
+                disabled={signingOut}
+                className="w-full text-center px-3 py-2.5 rounded-xl text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60"
                 style={{ backgroundColor: '#E84040' }}
               >
-                Odhlásit se
+                {signingOut ? 'Odhlašuji...' : 'Odhlásit se'}
               </button>
             </>
           ) : (

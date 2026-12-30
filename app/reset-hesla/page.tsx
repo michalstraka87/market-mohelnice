@@ -1,12 +1,12 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { mapAuthError } from '@/lib/auth-errors'
+import { completeSignOut } from '@/lib/auth-sign-out'
 
 export default function ResetHeslaPage() {
   const supabase = createClient()
-  const router   = useRouter()
 
   const [password, setPassword]   = useState('')
   const [password2, setPassword2] = useState('')
@@ -39,12 +39,12 @@ export default function ResetHeslaPage() {
     const { error } = await supabase.auth.updateUser({ password })
 
     if (error) {
-      setError('Nepodařilo se změnit heslo. Zkus to znovu.')
+      setError(mapAuthError(error, 'Nepodařilo se změnit heslo. Zkus to znovu.'))
       setLoading(false)
       return
     }
 
-    await supabase.auth.signOut()
+    await completeSignOut(supabase)
     window.location.href = '/prihlaseni?reset=ok'
   }
 
