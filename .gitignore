@@ -33,6 +33,16 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
+# credentials and local secrets — never commit
+password.txt
+*.password
+*.secret
+credentials.json
+secrets.json
+
+# local editor / agent settings
+.claude/settings.local.json
+
 # vercel
 .vercel
 

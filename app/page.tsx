@@ -6,6 +6,7 @@ import CategoryFilter from '@/components/listings/CategoryFilter'
 import SearchBar from '@/components/listings/SearchBar'
 import { Suspense } from 'react'
 import type { ListingRow } from '@/lib/supabase/types'
+import { sanitizeSearchQuery } from '@/lib/search'
 
 interface PageProps {
   searchParams: Promise<{ kategorie?: string; q?: string }>
@@ -20,18 +21,31 @@ async function ListingsGrid({
 }) {
   const supabase = await createClient()
 
-  let req = supabase
-    .from('listings')
-    .select('*, users(full_name, city)')
-    .eq('is_active', true)
-    .eq('is_sold', false)
-    .order('created_at', { ascending: false })
-    .limit(48)
+  const nowIso = new Date().toISOString()
+  const safeQuery = sanitizeSearchQuery(query)
 
-  if (category) req = req.eq('category', category)
-  if (query)    req = req.ilike('title', `%${query}%`)
+  const runQuery = (withBlockFlag: boolean) => {
+    let req = supabase
+      .from('listings')
+      .select(withBlockFlag ? '*, users(full_name, city, is_blocked)' : '*, users(full_name, city)')
+      .eq('is_active', true)
+      .eq('is_sold', false)
+      .gt('expires_at', nowIso)
+      .order('created_at', { ascending: false })
+      .limit(48)
 
-  const { data: listings, error } = await req
+    if (category) req = req.eq('category', category)
+    if (safeQuery) {
+      req = req.or(`title.ilike.%${safeQuery}%,description.ilike.%${safeQuery}%`)
+    }
+    return req
+  }
+
+  const primary = await runQuery(true)
+  const result = primary.error ? await runQuery(false) : primary
+  const listings = ((result.data ?? []) as Array<ListingRow & { users?: { full_name: string; city: string; is_blocked?: boolean } }>)
+    .filter(l => !l.users?.is_blocked)
+  const error = result.error
 
   if (error) {
     return (

@@ -6,6 +6,10 @@ import Image from 'next/image'
 import { createClient } from '@/lib/supabase/client'
 import { useToast } from '@/components/ui/ToastProvider'
 import type { UserRow, ListingRow } from '@/lib/supabase/types'
+import { AVATAR_MAX_BYTES, isAllowedImage, safeImageExtension } from '@/lib/uploads'
+import { isListingExpired, listingExpiryIso } from '@/lib/search'
+import { readUserPhone, writeUserPhone } from '@/lib/phones'
+import { BLOCK_MAX_AVG, BLOCK_MIN_RATINGS } from '@/lib/constants'
 
 type Tab = 'profil' | 'inzeraty'
 
@@ -26,7 +30,7 @@ export default function ProfilPage() {
   const { showToast } = useToast()
 
   const [authUser, setAuthUser]   = useState<{ id: string; email: string } | null>(null)
-  const [prof, setProf]           = useState<UserRow | null>(null)
+  const [prof, setProf]           = useState<(UserRow & { phone: string | null }) | null>(null)
   const [listings, setListings]   = useState<ListingRow[]>([])
   const [loading, setLoading]     = useState(true)
   const [tab, setTab]             = useState<Tab>('profil')
@@ -42,14 +46,18 @@ export default function ProfilPage() {
     const file = e.target.files?.[0]
     if (!file || !authUser) return
 
-    if (file.size > 2 * 1024 * 1024) {
-      showToast('Fotka musí být menší než 2 MB', 'error')
+    if (!isAllowedImage(file, AVATAR_MAX_BYTES)) {
+      showToast('Povolené jsou JPG, PNG, WEBP nebo GIF do 2 MB', 'error')
       return
     }
 
     setUploadingAvatar(true)
     try {
-      const ext  = file.name.split('.').pop()
+      const ext = safeImageExtension(file)
+      if (!ext) {
+        showToast('Nepodporovaný formát fotky', 'error')
+        return
+      }
       const path = `${authUser.id}/avatar.${ext}`
 
       const { error: uploadError } = await supabase.storage
@@ -80,8 +88,7 @@ export default function ProfilPage() {
 
   const loadData = useCallback(async () => {
     try {
-      const { data: { session } } = await supabase.auth.getSession()
-      const user = session?.user ?? null
+      const { data: { user } } = await supabase.auth.getUser()
       if (!user) {
         window.location.href = '/prihlaseni?redirect=/profil'
         return
@@ -111,20 +118,22 @@ export default function ProfilPage() {
         const { data: newProfile } = await (supabase as any)
           .from('users').select('*').eq('id', user.id).single()
         if (newProfile) {
-          setProf(newProfile as UserRow)
+          const phone = await readUserPhone(supabase, user.id)
+          setProf({ ...(newProfile as UserRow), phone })
           setForm({
             full_name: newProfile.full_name ?? '',
             city:      newProfile.city ?? '',
-            phone:     newProfile.phone ?? '',
+            phone:     phone ?? '',
             bio:       newProfile.bio ?? '',
           })
         }
       } else {
-        setProf(profile as UserRow)
+        const phone = await readUserPhone(supabase, user.id)
+        setProf({ ...(profile as UserRow), phone })
         setForm({
           full_name: profile.full_name ?? '',
           city:      profile.city ?? '',
-          phone:     profile.phone ?? '',
+          phone:     phone ?? '',
           bio:       profile.bio ?? '',
         })
       }
@@ -148,12 +157,13 @@ export default function ProfilPage() {
         .update({
           full_name: form.full_name.trim(),
           city:      form.city.trim(),
-          phone:     form.phone.trim() || null,
           bio:       form.bio.trim() || null,
         })
         .eq('id', authUser.id)
 
       if (error) throw error
+      const phoneSaved = await writeUserPhone(supabase, authUser.id, form.phone.trim() || null)
+      if (!phoneSaved) throw new Error('phone')
       await loadData()
       setEditing(false)
       showToast('Profil uložen', 'success')
@@ -181,6 +191,19 @@ export default function ProfilPage() {
     setListings(prev => prev.map(l =>
       l.id === listing.id ? { ...l, is_sold: !l.is_sold } : l
     ))
+  }
+
+  const handleRenew = async (listing: ListingRow) => {
+    const expiresAt = listingExpiryIso()
+    const { error } = await (supabase as any)
+      .from('listings')
+      .update({ expires_at: expiresAt, is_active: true })
+      .eq('id', listing.id)
+    if (error) { showToast('Inzerát se nepodařilo obnovit', 'error'); return }
+    setListings(prev => prev.map(l =>
+      l.id === listing.id ? { ...l, expires_at: expiresAt, is_active: true } : l
+    ))
+    showToast('Inzerát obnoven na dalších 30 dní', 'success')
   }
 
   const handleSignOut = async () => {
@@ -280,6 +303,13 @@ export default function ProfilPage() {
 
               {prof?.bio && (
                 <p className="text-sm text-gray-600 border-t pt-4">{prof.bio}</p>
+              )}
+
+              {prof?.is_blocked && (
+                <div className="mt-4 bg-red-50 border border-red-100 rounded-xl p-4 text-sm text-red-700">
+                  Účet je zablokovaný, protože průměrné hodnocení je {BLOCK_MAX_AVG} hvězdy nebo méně
+                  po alespoň {BLOCK_MIN_RATINGS} hodnoceních. Nové inzeráty a příspěvky teď nelze přidávat.
+                </div>
               )}
 
               <div className="grid grid-cols-3 gap-4 mt-4 pt-4 border-t border-gray-100">
@@ -435,11 +465,16 @@ export default function ProfilPage() {
                         {!listing.is_active && !listing.is_sold && (
                           <span className="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full">Neaktivní</span>
                         )}
+                        {isListingExpired(listing.expires_at) && (
+                          <span className="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full">Vypršel</span>
+                        )}
                       </div>
                     </div>
                     <p className="text-sm font-semibold text-gray-700 mt-0.5">{formatPrice(listing)}</p>
                     <p className="text-xs text-gray-400 mt-1">
                       {new Date(listing.created_at).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'long', year: 'numeric' })}
+                      {' · '}
+                      platí do {new Date(listing.expires_at).toLocaleDateString('cs-CZ')}
                     </p>
                   </div>
 
@@ -451,6 +486,14 @@ export default function ProfilPage() {
                     >
                       {listing.is_sold ? '↩ Vrátit' : '✓ Prodáno'}
                     </button>
+                    {isListingExpired(listing.expires_at) && (
+                      <button
+                        onClick={() => handleRenew(listing)}
+                        className="text-xs px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors whitespace-nowrap"
+                      >
+                        Obnovit
+                      </button>
+                    )}
                     <button
                       onClick={() => handleDelete(listing.id)}
                       className="text-xs px-3 py-1.5 rounded-lg border border-red-100 text-red-500 hover:bg-red-50 transition-colors"

@@ -46,7 +46,7 @@ const PRAVIDLA = [
   { nadpis: 'Ochrana soukromí', text: 'Nezveřejňuj osobní kontakty třetích osob (telefon, e-mail, sociální sítě apod.).' },
   { nadpis: 'Zákaz podnikání', text: 'Platformu nepoužívej k podnikatelskému prodeji nového zboží (jako firma nebo prodejce na živnost).' },
   { nadpis: 'Respekt k rozhodnutí prodávajícího', text: 'Pokud si prodávající vybere jiného zájemce, respektuj to.' },
-  { nadpis: 'Hodnocení uživatelů', text: 'Hodnocení ostatních uživatelů je důležitou součástí komunity. Uživatel s hodnocením 2 hvězdy a méně bude automaticky zablokován.' },
+  { nadpis: 'Hodnocení uživatelů', text: 'Hodnocení ostatních uživatelů je důležitou součástí komunity. Pokud má uživatel alespoň 3 hodnocení a průměr 2 hvězdy nebo méně, účet se automaticky zablokuje.' },
 ]
 
 export default function ONasPage() {

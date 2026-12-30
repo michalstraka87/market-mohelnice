@@ -8,6 +8,7 @@ import StepPhotos from './StepPhotos'
 import StepDetails from './StepDetails'
 import StepPrice from './StepPrice'
 import type { PriceType } from '@/lib/supabase/types'
+import { isAllowedImage, LISTING_PHOTO_MAX_BYTES, safeImageExtension } from '@/lib/uploads'
 
 export interface WizardData {
   // Krok 1
@@ -57,19 +58,32 @@ export default function PridatPage() {
     setLoading(true)
 
     try {
-      const { data: { session } } = await supabase.auth.getSession()
-      const user = session?.user ?? null
+      const { data: { user } } = await supabase.auth.getUser()
       if (!user) {
         router.push('/prihlaseni?redirect=/pridat')
         return
       }
 
       // Zajisti existenci řádku v public.users (pokud chybí, vytvoř ho)
-      const { data: existingProfile } = await (supabase as any)
+      let { data: existingProfile } = await (supabase as any)
         .from('users')
-        .select('id')
+        .select('id, is_blocked')
         .eq('id', user.id)
         .single()
+
+      if (!existingProfile) {
+        const fallback = await (supabase as any)
+          .from('users')
+          .select('id')
+          .eq('id', user.id)
+          .single()
+        existingProfile = fallback.data
+      }
+
+      if (existingProfile?.is_blocked) {
+        showToast('Účet je zablokovaný kvůli nízkému hodnocení. Nový inzerát nelze přidat.', 'error')
+        return
+      }
 
       if (!existingProfile) {
         const meta = user.user_metadata ?? {}
@@ -78,14 +92,23 @@ export default function PridatPage() {
           full_name:  meta.full_name ?? meta.name ?? user.email?.split('@')[0] ?? 'Uživatel',
           avatar_url: meta.avatar_url ?? meta.picture ?? null,
           city:       meta.city ?? '',
-          phone:      meta.phone ?? null,
         })
+        if (meta.phone) {
+          await (supabase as any).from('user_phones').upsert({
+            user_id: user.id,
+            phone: meta.phone,
+          })
+        }
       }
 
       // Upload fotek do Storage
       const uploadedUrls: string[] = []
       for (const file of data.photoFiles) {
-        const ext  = file.name.split('.').pop()
+        if (!isAllowedImage(file, LISTING_PHOTO_MAX_BYTES)) {
+          throw new Error('Nepodporovaný nebo příliš velký soubor.')
+        }
+        const ext = safeImageExtension(file)
+        if (!ext) throw new Error('Nepodporovaný formát fotky.')
         const path = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`
 
         const { error: uploadError } = await supabase.storage
@@ -114,6 +137,7 @@ export default function PridatPage() {
           price_amount: data.priceType === 'fixed' && data.priceAmount ? parseFloat(data.priceAmount) : null,
           price_text:   ['symbolic', 'negotiable'].includes(data.priceType) ? data.priceText || null : null,
           photos:       uploadedUrls,
+          transfer_location: data.transferLocation || null,
           location_lat: data.locationLat,
           location_lng: data.locationLng,
           is_active:    true,

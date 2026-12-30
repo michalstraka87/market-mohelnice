@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import type { ListingRow } from '@/lib/supabase/types'
-import { PRICE_TYPE_LABELS } from '@/lib/constants'
+import { categoryLabel } from '@/lib/constants'
 
 interface ListingCardProps {
   listing: ListingRow & {
@@ -64,7 +64,7 @@ export default function ListingCard({ listing }: ListingCardProps) {
         )}
         <div className="absolute top-2 left-2">
           <span className="bg-white/90 backdrop-blur-sm text-xs text-gray-600 px-2 py-0.5 rounded-full">
-            {listing.category}
+            {categoryLabel(listing.category)}
           </span>
         </div>
       </div>

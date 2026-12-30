@@ -3,6 +3,11 @@
 import Image from 'next/image'
 import { useCallback, useRef, useState } from 'react'
 import type { WizardData } from './page'
+import {
+  isAllowedImage,
+  LISTING_PHOTO_MAX_BYTES,
+  LISTING_PHOTO_MAX_COUNT,
+} from '@/lib/uploads'
 
 interface Props {
   data: WizardData
@@ -13,16 +18,19 @@ export default function StepPhotos({ data, update }: Props) {
   const [dragOver, setDragOver] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
-  const MAX_PHOTOS = 8
+  const MAX_PHOTOS = LISTING_PHOTO_MAX_COUNT
 
-  const MAX_FILE_SIZE = 10 * 1024 * 1024 // 10 MB
+  const MAX_FILE_SIZE = LISTING_PHOTO_MAX_BYTES
 
   const addFiles = useCallback((files: FileList | File[]) => {
     const arr = Array.from(files)
     const allowed = arr.filter(f => {
-      if (!f.type.startsWith('image/')) return false
-      if (f.size > MAX_FILE_SIZE) {
-        alert(`Soubor "${f.name}" je příliš velký. Maximální velikost je 10 MB.`)
+      if (!isAllowedImage(f, MAX_FILE_SIZE)) {
+        if (f.size > MAX_FILE_SIZE) {
+          alert(`Soubor "${f.name}" je příliš velký. Maximální velikost je 10 MB.`)
+        } else {
+          alert(`Soubor "${f.name}" není podporovaný obrázek. Povolené formáty: JPG, PNG, WEBP, GIF.`)
+        }
         return false
       }
       return true
@@ -86,7 +94,7 @@ export default function StepPhotos({ data, update }: Props) {
           <input
             ref={inputRef}
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp,image/gif"
             multiple
             className="hidden"
             onChange={e => e.target.files && addFiles(e.target.files)}

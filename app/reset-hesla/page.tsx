@@ -16,8 +16,8 @@ export default function ResetHeslaPage() {
 
   // Supabase při příchodu z reset e-mailu automaticky nastaví session
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) setReady(true)
+    supabase.auth.getUser().then(({ data }) => {
+      if (data.user) setReady(true)
       else setError('Odkaz není platný nebo vypršel. Požádej o nový reset hesla.')
     })
   }, [supabase])
