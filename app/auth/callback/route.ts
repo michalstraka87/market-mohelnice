@@ -48,10 +48,16 @@ export async function GET(request: NextRequest) {
       full_name:  meta.full_name ?? meta.name ?? user.email?.split('@')[0] ?? 'Uživatel',
       avatar_url: meta.avatar_url ?? meta.picture ?? null,
       city:       meta.city ?? '',
-      phone:      meta.phone ?? null,
     },
     { onConflict: 'id', ignoreDuplicates: true }
   )
+
+  if (meta.phone) {
+    await (supabase as any).from('user_phones').upsert(
+      { user_id: user.id, phone: meta.phone },
+      { onConflict: 'user_id' }
+    )
+  }
 
   if (upsertErr) {
     console.error('[auth/callback] upsert users error:', upsertErr.message)

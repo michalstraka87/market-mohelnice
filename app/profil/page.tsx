@@ -8,6 +8,7 @@ import { useToast } from '@/components/ui/ToastProvider'
 import type { UserRow, ListingRow } from '@/lib/supabase/types'
 import { AVATAR_MAX_BYTES, isAllowedImage, safeImageExtension } from '@/lib/uploads'
 import { isListingExpired, listingExpiryIso } from '@/lib/search'
+import { readUserPhone, writeUserPhone } from '@/lib/phones'
 import { BLOCK_MAX_AVG, BLOCK_MIN_RATINGS } from '@/lib/constants'
 
 type Tab = 'profil' | 'inzeraty'
@@ -29,7 +30,7 @@ export default function ProfilPage() {
   const { showToast } = useToast()
 
   const [authUser, setAuthUser]   = useState<{ id: string; email: string } | null>(null)
-  const [prof, setProf]           = useState<UserRow | null>(null)
+  const [prof, setProf]           = useState<(UserRow & { phone: string | null }) | null>(null)
   const [listings, setListings]   = useState<ListingRow[]>([])
   const [loading, setLoading]     = useState(true)
   const [tab, setTab]             = useState<Tab>('profil')
@@ -117,20 +118,22 @@ export default function ProfilPage() {
         const { data: newProfile } = await (supabase as any)
           .from('users').select('*').eq('id', user.id).single()
         if (newProfile) {
-          setProf(newProfile as UserRow)
+          const phone = await readUserPhone(supabase, user.id)
+          setProf({ ...(newProfile as UserRow), phone })
           setForm({
             full_name: newProfile.full_name ?? '',
             city:      newProfile.city ?? '',
-            phone:     newProfile.phone ?? '',
+            phone:     phone ?? '',
             bio:       newProfile.bio ?? '',
           })
         }
       } else {
-        setProf(profile as UserRow)
+        const phone = await readUserPhone(supabase, user.id)
+        setProf({ ...(profile as UserRow), phone })
         setForm({
           full_name: profile.full_name ?? '',
           city:      profile.city ?? '',
-          phone:     profile.phone ?? '',
+          phone:     phone ?? '',
           bio:       profile.bio ?? '',
         })
       }
@@ -154,12 +157,13 @@ export default function ProfilPage() {
         .update({
           full_name: form.full_name.trim(),
           city:      form.city.trim(),
-          phone:     form.phone.trim() || null,
           bio:       form.bio.trim() || null,
         })
         .eq('id', authUser.id)
 
       if (error) throw error
+      const phoneSaved = await writeUserPhone(supabase, authUser.id, form.phone.trim() || null)
+      if (!phoneSaved) throw new Error('phone')
       await loadData()
       setEditing(false)
       showToast('Profil uložen', 'success')

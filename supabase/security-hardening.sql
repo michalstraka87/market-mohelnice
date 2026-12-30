@@ -45,10 +45,15 @@ GRANT EXECUTE ON FUNCTION public.is_admin() TO authenticated, anon;
 CREATE OR REPLACE FUNCTION public.protect_user_privileged_columns()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-SECURITY DEFINER
 SET search_path = public
 AS $$
 BEGIN
+  -- SECURITY INVOKER so SQL editor / owner updates are trusted, while
+  -- anon/authenticated API calls cannot escalate privileges.
+  IF current_user NOT IN ('anon', 'authenticated') THEN
+    RETURN NEW;
+  END IF;
+
   IF TG_OP = 'INSERT' THEN
     IF NOT public.is_admin() THEN
       NEW.is_admin := FALSE;
@@ -105,7 +110,9 @@ CREATE POLICY "Admin může upravit libovolný profil"
   USING (public.is_admin())
   WITH CHECK (public.is_admin());
 
-REVOKE SELECT (phone) ON public.users FROM anon;
+-- Phone lockdown is completed in launch-features.sql by moving numbers
+-- to public.user_phones. A column-level REVOKE is a no-op while anon
+-- still holds table-level SELECT on public.users.
 
 -- Listings policies
 DROP POLICY IF EXISTS "Veřejné čtení inzerátů" ON public.listings;
@@ -243,5 +250,6 @@ CREATE POLICY "Vlastník může smazat fotky"
     AND auth.uid()::text = (storage.foldername(name))[1]
   );
 
--- After rotating leaked credentials, grant the first admin explicitly, e.g.:
+-- After rotating leaked credentials, grant the first admin from the SQL editor:
 -- UPDATE public.users SET is_admin = TRUE WHERE id = '<admin-user-uuid>';
+-- Then run supabase/launch-features.sql.

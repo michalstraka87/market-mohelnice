@@ -31,7 +31,6 @@ CREATE TABLE public.users (
   id            UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   full_name     TEXT NOT NULL,
   city          TEXT NOT NULL DEFAULT 'Mohelnice',
-  phone         TEXT,
   avatar_url    TEXT,
   bio           TEXT,
   preferred_transfer_location TEXT DEFAULT 'Mohelnice',
@@ -41,6 +40,12 @@ CREATE TABLE public.users (
   rating_avg    NUMERIC(3, 2) NOT NULL DEFAULT 0,
   rating_count  INTEGER NOT NULL DEFAULT 0,
   created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Phone is stored separately so anonymous select('*') cannot read it
+CREATE TABLE public.user_phones (
+  user_id UUID PRIMARY KEY REFERENCES public.users(id) ON DELETE CASCADE,
+  phone   TEXT
 );
 
 -- ============================================================
@@ -186,15 +191,17 @@ FOR EACH ROW EXECUTE FUNCTION update_user_rating();
 CREATE OR REPLACE FUNCTION handle_new_user()
 RETURNS TRIGGER AS $$
 BEGIN
-  INSERT INTO public.users (id, full_name, city, phone, is_admin, is_verified)
+  INSERT INTO public.users (id, full_name, city, is_admin, is_verified)
   VALUES (
     NEW.id,
     COALESCE(NEW.raw_user_meta_data->>'full_name', 'Nový uživatel'),
     COALESCE(NEW.raw_user_meta_data->>'city', 'Mohelnice'),
-    NEW.raw_user_meta_data->>'phone',
     FALSE,
     FALSE
   );
+  INSERT INTO public.user_phones (user_id, phone)
+  VALUES (NEW.id, NEW.raw_user_meta_data->>'phone')
+  ON CONFLICT (user_id) DO NOTHING;
   RETURN NEW;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
@@ -210,10 +217,16 @@ FOR EACH ROW EXECUTE FUNCTION handle_new_user();
 CREATE OR REPLACE FUNCTION public.protect_user_privileged_columns()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-SECURITY DEFINER
 SET search_path = public
 AS $$
 BEGIN
+  -- SECURITY INVOKER: current_user is authenticated/anon for API calls,
+  -- and postgres/supabase_admin in the SQL editor. Rating updates run from
+  -- a SECURITY DEFINER trigger, so current_user is the function owner.
+  IF current_user NOT IN ('anon', 'authenticated') THEN
+    RETURN NEW;
+  END IF;
+
   IF TG_OP = 'INSERT' THEN
     IF NOT public.is_admin() THEN
       NEW.is_admin := FALSE;
@@ -247,6 +260,7 @@ FOR EACH ROW EXECUTE FUNCTION public.protect_user_privileged_columns();
 -- ============================================================
 
 ALTER TABLE public.users    ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.user_phones ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.listings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.ratings  ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.posts    ENABLE ROW LEVEL SECURITY;
@@ -271,8 +285,21 @@ CREATE POLICY "Admin může upravit libovolný profil"
   USING (public.is_admin())
   WITH CHECK (public.is_admin());
 
--- Phone is not selectable by anonymous clients
-REVOKE SELECT (phone) ON public.users FROM anon;
+REVOKE ALL ON public.user_phones FROM anon;
+GRANT SELECT, INSERT, UPDATE ON public.user_phones TO authenticated;
+
+CREATE POLICY "Přihlášený čte telefony"
+  ON public.user_phones FOR SELECT
+  USING (auth.role() = 'authenticated');
+
+CREATE POLICY "Vlastník zapisuje telefon"
+  ON public.user_phones FOR INSERT
+  WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "Vlastník upraví telefon"
+  ON public.user_phones FOR UPDATE
+  USING (auth.uid() = user_id)
+  WITH CHECK (auth.uid() = user_id);
 
 -- Listings: veřejné aktivní, vlastník i neaktivní, admin vše
 CREATE POLICY "Čtení inzerátů"

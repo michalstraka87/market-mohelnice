@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { readUserPhone } from '@/lib/phones'
 
 interface ContactButtonProps {
   listingTitle: string
@@ -38,13 +39,7 @@ export default function ContactButton({ listingTitle, listingId }: ContactButton
         return
       }
 
-      const { data: seller } = await supabase
-        .from('users')
-        .select('phone')
-        .eq('id', listing.user_id)
-        .single() as { data: { phone: string | null } | null }
-
-      const sellerPhone = seller?.phone?.trim() || null
+      const sellerPhone = await readUserPhone(supabase, listing.user_id)
       if (!sellerPhone) {
         setMissingPhone(true)
         setRevealed(true)

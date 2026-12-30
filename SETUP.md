@@ -17,10 +17,12 @@
 1. `supabase/security-hardening.sql`
 2. `supabase/launch-features.sql`
 
-Po druhém skriptu nastav prvního admina:
+Po obou skriptech nastav prvního admina v SQL editoru (auth.uid() je tam prázdné, proto to musí běžet jako vlastník databáze):
 
 ```sql
-UPDATE public.users SET is_admin = TRUE WHERE id = '<admin-user-uuid>';
+UPDATE public.users
+SET is_admin = TRUE
+WHERE id = '<admin-user-uuid>';
 ```
 
 ## 3. Environment variables

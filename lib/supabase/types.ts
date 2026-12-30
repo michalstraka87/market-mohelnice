@@ -9,7 +9,6 @@ export type Database = {
           id: string
           full_name: string
           city: string
-          phone: string | null
           avatar_url: string | null
           bio: string | null
           preferred_transfer_location: string | null
@@ -24,7 +23,6 @@ export type Database = {
           id: string
           full_name: string
           city?: string
-          phone?: string | null
           avatar_url?: string | null
           bio?: string | null
           preferred_transfer_location?: string | null
@@ -36,6 +34,18 @@ export type Database = {
           created_at?: string
         }
         Update: Partial<Database['public']['Tables']['users']['Insert']>
+        Relationships: []
+      }
+      user_phones: {
+        Row: {
+          user_id: string
+          phone: string | null
+        }
+        Insert: {
+          user_id: string
+          phone?: string | null
+        }
+        Update: Partial<Database['public']['Tables']['user_phones']['Insert']>
         Relationships: []
       }
       listings: {
