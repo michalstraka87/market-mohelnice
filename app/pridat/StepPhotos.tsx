@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import { useCallback, useRef, useState } from 'react'
 import type { WizardData } from './page'
+import CameraCapture from './CameraCapture'
 import {
   isAllowedImage,
   LISTING_PHOTO_MAX_BYTES,
@@ -65,7 +66,7 @@ export default function StepPhotos({ data, update }: Props) {
     <div>
       <h2 className="text-lg font-semibold text-gray-900 mb-1">Fotografie</h2>
       <p className="text-sm text-gray-400 mb-5">
-        Přidej až {MAX_PHOTOS} fotek. Přetáhni soubory nebo klikni pro výběr.
+        Přidej až {MAX_PHOTOS} fotek. Přetáhni soubory, klikni pro výběr, nebo vyfoť přímo.
       </p>
 
       {/* Drop zóna */}
@@ -97,9 +98,16 @@ export default function StepPhotos({ data, update }: Props) {
             accept="image/jpeg,image/png,image/webp,image/gif"
             multiple
             className="hidden"
-            onChange={e => e.target.files && addFiles(e.target.files)}
+            onChange={e => {
+              if (e.target.files) addFiles(e.target.files)
+              e.target.value = ''
+            }}
           />
         </div>
+      )}
+
+      {data.photoFiles.length < MAX_PHOTOS && (
+        <CameraCapture onCapture={file => addFiles([file])} />
       )}
 
       {/* Náhled fotek */}
