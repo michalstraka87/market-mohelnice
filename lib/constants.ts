@@ -42,12 +42,16 @@ export const CITIES = [
 export type City = (typeof CITIES)[number]
 
 export const SYMBOLIC_OPTIONS = [
-  { id: 'cokolada', label: 'Čokoláda 🍫' },
-  { id: 'kava',     label: 'Káva ☕' },
-  { id: 'lahvac',   label: 'Lahváč 🍺' },
-  { id: 'banany',   label: '5 banánů 🍌' },
-  { id: 'vlastni',  label: 'Vlastní text ✏️' },
+  { id: 'cokolada', label: 'Tabulka čokolády 🍫' },
+  { id: 'kava',     label: 'Balíček kávy ☕' },
+  { id: 'ovoce',    label: 'Kilo ovoce 🍎' },
+  { id: 'buchta',   label: 'Domácí buchta 🍰' },
+  { id: 'vlastni',  label: 'Jiné ✏️' },
 ] as const
+
+export function isSymbolicPresetLabel(priceText: string): boolean {
+  return SYMBOLIC_OPTIONS.some(option => option.id !== 'vlastni' && option.label === priceText)
+}
 
 export const PRICE_TYPE_LABELS: Record<string, string> = {
   free:       'Zdarma',
