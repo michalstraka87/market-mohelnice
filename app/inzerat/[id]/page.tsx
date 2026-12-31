@@ -157,18 +157,17 @@ export default async function ListingDetailPage({ params }: PageProps) {
 
           {/* Místo předání */}
           <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
-            <h2 className="font-semibold text-gray-900">
+            <h2 className={`font-semibold text-gray-900 ${hasMap ? 'mb-3' : ''}`}>
               📍 Místo předání
             </h2>
-            <p className={`text-sm text-gray-500 mt-1 ${hasMap ? 'mb-3' : ''}`}>
-              {placeName}
-            </p>
-            {hasMap && (
+            {hasMap ? (
               <ListingMap
                 lat={Number(l.location_lat)}
                 lng={Number(l.location_lng)}
                 name={placeName}
               />
+            ) : (
+              <p className="text-sm text-gray-500 mt-1">{placeName}</p>
             )}
           </div>
         </div>
