@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
@@ -55,7 +56,14 @@ export default function ONasPage() {
 
       {/* Hero */}
       <div className="text-center mb-14">
-        <p className="text-5xl mb-4">🏘️</p>
+        <Image
+          src="/images/logo_1.png"
+          alt="Market Mohelnice"
+          width={320}
+          height={120}
+          className="mx-auto mb-4 w-72 sm:w-80 h-auto"
+          priority
+        />
         <h1 className="text-4xl font-bold text-gray-900 mb-4">
           Market Mohelnice
         </h1>
