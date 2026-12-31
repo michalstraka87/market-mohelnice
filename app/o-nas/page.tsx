@@ -4,8 +4,8 @@ import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 
 export const metadata: Metadata = {
-  title: 'O nás — Market Mohelnice',
-  description: 'Místní market Mohelnice a okolí. Prodávej, daruj a vyměňuj s lidmi z okolí — bez poplatků, bez prostředníků.',
+  title: 'O nás: Market Mohelnice',
+  description: 'Místní market Mohelnice a okolí. Prodávej, daruj a vyměňuj s lidmi z okolí, bez poplatků a bez prostředníků.',
 }
 
 const KONTAKT_EMAIL = 'michal.straka.87@gmail.com'
@@ -103,7 +103,7 @@ export default function ONasPage() {
             ze kterého vyrostly děti. Knihy, které nikdo nečte.
           </p>
           <p>
-            Vznikl proto jednoduchý místní market — bez poplatků, bez složité registrace,
+            Vznikl proto jednoduchý místní market, bez poplatků a bez složité registrace,
             bez anonymních cizinců z druhého konce republiky. Jen sousedé, kteří si navzájem
             pomáhají a se kterými se příští týden potkáš na náměstí.
           </p>
@@ -160,7 +160,7 @@ export default function ONasPage() {
         <div className="space-y-5">
           {[
             { krok: '1', nadpis: 'Zaregistruj se', text: 'Stačí e-mail a jméno. Žádné poplatky, žádné skryté podmínky.' },
-            { krok: '2', nadpis: 'Přidej inzerát', text: 'Vyfotografuj věc, napiš popis a zvol cenu — nebo ji dej zadarmo.' },
+            { krok: '2', nadpis: 'Přidej inzerát', text: 'Vyfotografuj věc, napiš popis a zvol cenu, nebo ji dej zadarmo.' },
             { krok: '3', nadpis: 'Domluvte se', text: 'Zájemce tě kontaktuje přímo. Domluvíte místo a čas předání.' },
             { krok: '4', nadpis: 'Předejte si věc', text: 'Sejděte se osobně, věc si prohlédněte a předejte. Jednoduše.' },
           ].map(({ krok, nadpis, text }) => (

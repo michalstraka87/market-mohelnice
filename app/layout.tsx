@@ -55,7 +55,7 @@ export default function RootLayout({
                 <a href="/podminky" className="hover:text-gray-700 transition-colors">Podmínky</a>
                 <a href="/ochrana-udaju" className="hover:text-gray-700 transition-colors">Ochrana údajů</a>
               </div>
-              <p>© 2026 Market Mohelnice — <a href="/o-nas" className="hover:text-gray-700 transition-colors">Komunitní</a> bazar pro Mohelnici a okolí</p>
+              <p>© 2026 Market Mohelnice, <a href="/o-nas" className="hover:text-gray-700 transition-colors">komunitní</a> bazar pro Mohelnici a okolí</p>
               <p className="text-xs text-gray-400">
                 Provozovatel: Michal Straka, Západní 1434/16, 789 85 Mohelnice
                 {' · '}

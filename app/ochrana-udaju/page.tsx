@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
-  title: 'Zásady ochrany osobních údajů — Market Mohelnice',
+  title: 'Zásady ochrany osobních údajů: Market Mohelnice',
 }
 
 const KONTAKT_EMAIL = 'michal.straka.87@gmail.com'
