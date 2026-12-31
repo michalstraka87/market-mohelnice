@@ -2,11 +2,15 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import InstallGuide from '@/components/pwa/InstallGuide'
 import { SITE_HOST } from '@/lib/constants'
+import { publicPageMetadata } from '@/lib/seo'
 
 export const metadata: Metadata = {
-  title: 'Stáhni si Market Mohelnice do mobilu',
-  description:
-    'Návod, jak si přidat Market Mohelnice na plochu Androidu i iPhonu. Zdarma, bez obchodu s aplikacemi, za pár sekund.',
+  ...publicPageMetadata({
+    path: '/aplikace',
+    title: 'Stáhni si Market Mohelnice do mobilu',
+    description:
+      'Návod, jak si přidat Market Mohelnice na plochu Androidu i iPhonu. Zdarma, bez obchodu s aplikacemi, za pár sekund.',
+  }),
 }
 
 const FAQ = [

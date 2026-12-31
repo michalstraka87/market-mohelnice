@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
+import type { Metadata } from 'next'
 import { categoryLabel } from '@/lib/constants'
 import ContactButton from './ContactButton'
 import PhotoGallery from './PhotoGallery'
@@ -10,9 +11,52 @@ import RatingForm from './RatingForm'
 import ReportButton from '@/components/ReportButton'
 import type { ListingWithUser } from '@/lib/supabase/types'
 import { isListingExpired } from '@/lib/search'
+import { publicPageMetadata, SITE_DESCRIPTION, SITE_NAME, truncateMetaDescription } from '@/lib/seo'
 
 interface PageProps {
   params: Promise<{ id: string }>
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { id } = await params
+  const path = `/inzerat/${id}`
+
+  try {
+    const supabase = await createClient()
+    const { data: listing } = await supabase
+      .from('listings')
+      .select('title, description, photos, expires_at, is_active, users(is_blocked)')
+      .eq('id', id)
+      .single()
+
+    if (!listing) {
+      return {
+        ...publicPageMetadata({ path, title: `Inzerát | ${SITE_NAME}` }),
+        robots: { index: false, follow: false },
+      }
+    }
+
+    const seller = listing.users as { is_blocked?: boolean } | { is_blocked?: boolean }[] | null
+    const blocked = Array.isArray(seller) ? Boolean(seller[0]?.is_blocked) : Boolean(seller?.is_blocked)
+    const unavailable = !listing.is_active || isListingExpired(listing.expires_at) || blocked
+    const title = `${listing.title} | ${SITE_NAME}`
+    const description = listing.description
+      ? truncateMetaDescription(listing.description)
+      : SITE_DESCRIPTION
+    const image = listing.photos?.[0] ?? null
+
+    return {
+      ...publicPageMetadata({ path, title, description, image }),
+      title: { absolute: title },
+      ...(unavailable ? { robots: { index: false, follow: false } } : {}),
+    }
+  } catch {
+    return publicPageMetadata({
+      path,
+      title: `Inzerát | ${SITE_NAME}`,
+      description: SITE_DESCRIPTION,
+    })
+  }
 }
 
 function StarRating({ avg, count }: { avg: number; count: number }) {

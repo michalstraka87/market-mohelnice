@@ -8,19 +8,45 @@ import IosInstallHint from '@/components/pwa/IosInstallHint'
 import InstallPromptCapture from '@/components/pwa/InstallPromptCapture'
 import InstallPromoBanner from '@/components/pwa/InstallPromoBanner'
 import { PRIMARY_COLOR, SITE_URL } from '@/lib/constants'
+import { SITE_DESCRIPTION, SITE_NAME } from '@/lib/seo'
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      name: SITE_NAME,
+      alternateName: 'marketmohelnice.cz',
+      url: SITE_URL,
+    },
+    {
+      '@type': 'Organization',
+      name: SITE_NAME,
+      url: SITE_URL,
+      logo: `${SITE_URL}/icons/icon-192.png`,
+    },
+  ],
+}
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: 'Market Mohelnice',
-  description: 'Komunitní marketplace pro Mohelnici a okolí. Nabídni nebo najdi věci, služby a zboží od sousedů.',
+  title: SITE_NAME,
+  description: SITE_DESCRIPTION,
   keywords: 'mohelnice, bazar, marketplace, prodej, koupě, výměna',
-  applicationName: 'Market Mohelnice',
+  applicationName: SITE_NAME,
+  alternates: {
+    canonical: '/',
+  },
   openGraph: {
-    title: 'Market Mohelnice',
-    description: 'Komunitní marketplace pro Mohelnici a okolí. Nabídni nebo najdi věci, služby a zboží od sousedů.',
-    siteName: 'Market Mohelnice',
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
+    siteName: SITE_NAME,
     locale: 'cs_CZ',
     type: 'website',
+  },
+  verification: {
+    google: '7cm43nqKKGwHlvhzfBvJLZGejS2Mwy_agGPQUqVyIO0',
   },
   appleWebApp: {
     capable: true,
@@ -46,6 +72,12 @@ export default function RootLayout({
   return (
     <html lang="cs" className="h-full antialiased">
       <body className="min-h-full flex flex-col bg-gray-50">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
+          }}
+        />
         <ToastProvider>
           <InstallPromptCapture />
           <Navbar />
