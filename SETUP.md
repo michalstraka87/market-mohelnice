@@ -60,7 +60,6 @@ npm run dev
 
 ## 7. Před veřejným spuštěním
 
-- Vyplň `[DOPLNIT]` v `/podminky` a `/ochrana-udaju`
 - Otoč všechna hesla, která kdy byla v gitu
 - Pokud byl `password.txt` v historii veřejného repozitáře, historii přepiš nebo repo udělej privátní
 - Ověř Vercel env vars a custom domain

@@ -5,6 +5,8 @@ export const metadata: Metadata = {
   title: 'Podmínky používání — Market Mohelnice',
 }
 
+const KONTAKT_EMAIL = 'michal.straka.87@gmail.com'
+
 export default function PodminkyPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-12">
@@ -17,8 +19,10 @@ export default function PodminkyPage() {
 
         <h2 className="text-lg font-semibold text-gray-900 pt-2">Provozovatel</h2>
         <p>
-          Provozovatel: <strong>[DOPLNIT jméno / název provozovatele]</strong><br />
-          Kontakt: <strong>[DOPLNIT e-mail provozovatele]</strong>
+          Provozovatel: Michal Straka, soukromá osoba (nejde o web města Mohelnice).<br />
+          Adresa: Západní 1434/16, 789 85 Mohelnice<br />
+          Kontakt:{' '}
+          <a href={`mailto:${KONTAKT_EMAIL}`} className="text-primary underline">{KONTAKT_EMAIL}</a>
         </p>
 
         <h2 className="text-lg font-semibold text-gray-900 pt-2">Účet a obsah</h2>
@@ -35,13 +39,19 @@ export default function PodminkyPage() {
           <li>Nesmíš nabízet nelegální zboží, spamovat ani vydávat se za někoho jiného.</li>
           <li>Služba není určena k podnikatelskému prodeji nového zboží.</li>
           <li>Obsah můžeš nahlásit tlačítkem Nahlásit. Správce může obsah skrýt nebo smazat.</li>
+          <li>Zakázané je nabízet léky na předpis, zbraně a střelivo, drogy, alkohol a tabák, padělky, kradené věci a cokoli dalšího, co je v rozporu se zákonem.</li>
+          <li>Zvířata můžeš nabízet nebo darovat jen ze soukromého chovu. Uveď pravdivě věk, očkování a zdravotní stav, u psů i čipování. Zakázané jsou množírny, hromadný prodej a chráněné druhy bez dokladů.</li>
+          <li>Místní tvůrci a domácí výrobci mohou nabízet vlastní výrobky v malém množství.</li>
+          <li>Nesdílej odkazy na platební brány ani kurýrní služby a nežádej údaje z karty.</li>
         </ul>
 
         <h2 className="text-lg font-semibold text-gray-900 pt-2">Hodnocení a blokace</h2>
         <p>
           Přihlášený uživatel může ohodnotit jiného uživatele jednou. Pokud má účet
           alespoň 3 hodnocení a průměr 2 hvězdy nebo méně, bude automaticky zablokován.
-          Správce může blokaci změnit.
+          Správce může blokaci změnit. Proti blokaci se můžeš odvolat e-mailem na{' '}
+          <a href={`mailto:${KONTAKT_EMAIL}`} className="text-primary underline">{KONTAKT_EMAIL}</a>
+          . Hodnocení prověříme a účet případně odblokujeme.
         </p>
 
         <h2 className="text-lg font-semibold text-gray-900 pt-2">Odpovědnost</h2>
@@ -53,6 +63,10 @@ export default function PodminkyPage() {
 
         <p>
           Osobní údaje popisují <Link href="/ochrana-udaju" className="underline">Zásady ochrany osobních údajů</Link>.
+        </p>
+
+        <p>
+          Provozovatel může tyto podmínky upravit. O podstatných změnách dá vědět na webu. Podmínky platí od 1. 1. 2027.
         </p>
       </div>
     </div>

@@ -1,11 +1,14 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import type { Metadata } from 'next'
+import type { ReactNode } from 'react'
 
 export const metadata: Metadata = {
   title: 'O nás — Market Mohelnice',
   description: 'Místní market Mohelnice a okolí. Prodávej, daruj a vyměňuj s lidmi z okolí — bez poplatků, bez prostředníků.',
 }
+
+const KONTAKT_EMAIL = 'michal.straka.87@gmail.com'
 
 const HODNOTY = [
   {
@@ -26,7 +29,7 @@ const HODNOTY = [
   {
     icon: '🔒',
     title: 'Bezpečné předání',
-    text: 'Doporučujeme setkání na veřejných místech — náměstí, autobusové nádraží, místní obchod. Nikdy neposílej peníze předem.',
+    text: 'Doporučujeme setkání na veřejných místech — náměstí, autobusové nádraží, místní obchod. Nikdy neposílej peníze předem a neklikej na odkazy, které ti pošle „kupující“ – třeba na kurýra, platební bránu nebo „převzetí peněz“. Nikomu nesděluj údaje z karty, kódy z SMS ani přihlašovací údaje do banky. Kdo chce platit přes odkaz místo osobního předání, skoro jistě podvádí. Takové jednání nám prosím nahlas.',
   },
   {
     icon: '🌱',
@@ -40,14 +43,25 @@ const HODNOTY = [
   },
 ]
 
-const PRAVIDLA = [
+const PRAVIDLA: { nadpis: string; text: ReactNode }[] = [
   { nadpis: 'Poctivost při popisu', text: 'Uveď pravdivý a přesný popis věci včetně reálného stavu. Všechny skryté vady nebo nedostatky popiš předem.' },
   { nadpis: 'Dodržování domluv', text: 'Domluvenou schůzku dodržuj. Pokud nemůžeš přijít, zruš ji včas.' },
   { nadpis: 'Dohodnutá cena platí', text: 'Cenu výrazně nesrážej až při předání věci. Cena, na které se domluvíte, platí.' },
   { nadpis: 'Ochrana soukromí', text: 'Nezveřejňuj osobní kontakty třetích osob (telefon, e-mail, sociální sítě apod.).' },
-  { nadpis: 'Zákaz podnikání', text: 'Platformu nepoužívej k podnikatelskému prodeji nového zboží (jako firma nebo prodejce na živnost).' },
+  { nadpis: 'Zákaz podnikání', text: 'Platformu nepoužívej k podnikatelskému prodeji nového zboží (jako firma nebo prodejce na živnost). Místní tvůrci a domácí výrobci jsou vítáni. Klidně nabízej háčkované věci, domácí med nebo výpěstky ze zahrádky v malém množství. Zakázaný je jen přeprodej nového zboží jako firma nebo na živnost.' },
   { nadpis: 'Respekt k rozhodnutí prodávajícího', text: 'Pokud si prodávající vybere jiného zájemce, respektuj to.' },
-  { nadpis: 'Hodnocení uživatelů', text: 'Hodnocení ostatních uživatelů je důležitou součástí komunity. Pokud má uživatel alespoň 3 hodnocení a průměr 2 hvězdy nebo méně, účet se automaticky zablokuje.' },
+  {
+    nadpis: 'Hodnocení uživatelů',
+    text: (
+      <>
+        Hodnocení ostatních uživatelů je důležitou součástí komunity. Pokud má uživatel alespoň 3 hodnocení a průměr 2 hvězdy nebo méně, účet se automaticky zablokuje. Pokud si myslíš, že tě někdo zablokoval neprávem, napiš nám na{' '}
+        <a href={`mailto:${KONTAKT_EMAIL}`} className="text-primary underline">{KONTAKT_EMAIL}</a>
+        . Hodnocení prověříme a účet případně odblokujeme.
+      </>
+    ),
+  },
+  { nadpis: 'Co se tu nesmí nabízet', text: 'Zakázané jsou léky na předpis, zbraně a střelivo, drogy, alkohol a tabákové výrobky, padělky, kradené věci a cokoli dalšího, co je v rozporu se zákonem. Takové inzeráty bez upozornění mažeme.' },
+  { nadpis: 'Zvířata', text: 'Zvířata můžeš nabízet nebo darovat, pokud jde o soukromé odchovy a zvířata v dobrém zdravotním stavu. Uveď pravdivě věk, očkování a zdravotní stav, u psů i čipování podle zákona. Zakázané jsou množírny, hromadný a opakovaný prodej, chráněné druhy bez potřebných dokladů a zvířata, která jsou nemocná nebo příliš mladá na odstav.' },
 ]
 
 export default function ONasPage() {
@@ -97,6 +111,14 @@ export default function ONasPage() {
             Největší hodnotou tohoto místa nejsou věci. Je to důvěra.
           </p>
         </div>
+      </div>
+
+      {/* Kdo za tím stojí */}
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8 mb-8">
+        <h2 className="text-xl font-bold text-gray-900 mb-4">Kdo za tím stojí</h2>
+        <p className="text-gray-600 text-sm leading-relaxed">
+          Market Mohelnice je soukromý komunitní projekt, který provozuje Michal Straka z Mohelnice. Nejde o web města ani o komerční službu. Nic na něm nevyděláváme a provoz platíme z vlastního. Jde jen o to, aby věci zůstaly v Mohelnici a sloužily dál.
+        </p>
       </div>
 
       {/* Hodnoty */}
@@ -155,6 +177,16 @@ export default function ONasPage() {
         </div>
       </div>
 
+      {/* Diskuze */}
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8 mb-10">
+        <h2 className="text-xl font-bold text-gray-900 mb-4">Diskuze</h2>
+        <p className="text-gray-600 text-sm leading-relaxed">
+          Kromě inzerátů máme i{' '}
+          <Link href="/diskuze" className="text-primary underline">Diskuzi</Link>
+          . Můžeš se tu zeptat, jestli někdo nemá, co sháníš, poradit se nebo dát tip sousedům. I tady platí slušnost na prvním místě.
+        </p>
+      </div>
+
       {/* CTA */}
       <div className="text-center py-8 border-t border-gray-100">
         <p className="text-gray-500 text-sm mb-4">Zapoj se do komunity. Je to zdarma a vždycky bude.</p>
@@ -171,6 +203,21 @@ export default function ONasPage() {
           >
             Procházet inzeráty
           </Link>
+        </div>
+      </div>
+
+      {/* Nahlášení a kontakt */}
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8 mt-2">
+        <h2 className="text-xl font-bold text-gray-900 mb-4">Nahlášení a kontakt</h2>
+        <div className="space-y-3 text-gray-600 text-sm leading-relaxed">
+          <p>
+            Narazil jsi na podvod, nevhodný inzerát nebo nepříjemné chování? Použij tlačítko Nahlásit u inzerátu nebo profilu. Každé nahlášení si přečteme a podle závažnosti obsah odstraníme, uživatele upozorníme nebo zablokujeme.
+          </p>
+          <p>
+            Máš dotaz, nápad na vylepšení nebo něco nefunguje? Napiš na{' '}
+            <a href={`mailto:${KONTAKT_EMAIL}`} className="text-primary underline">{KONTAKT_EMAIL}</a>
+            . Odpovídáme, jakmile to jde, obvykle do pár dní.
+          </p>
         </div>
       </div>
 
