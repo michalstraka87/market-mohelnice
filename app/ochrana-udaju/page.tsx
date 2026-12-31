@@ -2,8 +2,12 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
-  title: 'Zásady ochrany osobních údajů — Market Mohelnice',
+  title: 'Zásady ochrany osobních údajů: Market Mohelnice',
 }
+
+const KONTAKT_EMAIL = 'michal.straka.87@gmail.com'
+const KONTAKT_TELEFON = '732 347 681'
+const KONTAKT_TELEFON_HREF = 'tel:+420732347681'
 
 export default function OchranaUdajuPage() {
   return (
@@ -17,9 +21,12 @@ export default function OchranaUdajuPage() {
 
         <h2 className="text-lg font-semibold text-gray-900 pt-2">Správce údajů</h2>
         <p>
-          Správce: <strong>[DOPLNIT jméno / název provozovatele]</strong><br />
-          Kontakt: <strong>[DOPLNIT e-mail provozovatele]</strong><br />
-          Adresa: <strong>[DOPLNIT adresu provozovatele]</strong>
+          Provozovatel a správce: Ing. Michal Straka, Západní 1434/16, 789 85 Mohelnice.<br />
+          Správce je fyzická osoba, nepodnikatel.<br />
+          Kontakt:{' '}
+          <a href={`mailto:${KONTAKT_EMAIL}`} className="text-primary underline">{KONTAKT_EMAIL}</a><br />
+          Telefon:{' '}
+          <a href={KONTAKT_TELEFON_HREF} className="text-primary underline">{KONTAKT_TELEFON}</a>
         </p>
 
         <h2 className="text-lg font-semibold text-gray-900 pt-2">Jaké údaje zpracováváme</h2>
@@ -41,6 +48,7 @@ export default function OchranaUdajuPage() {
         <p>
           Telefon prodávajícího se zobrazí až přihlášenému zájemci. Provozní zpracovatelé
           jsou poskytovatel hostingu Vercel a databáze/úložiště Supabase. Údaje neprodáváme.
+          Data jsou uložena na serverech Supabase v EU. Vercel může zpracovávat technické údaje i mimo EU na základě standardních smluvních doložek.
         </p>
 
         <h2 className="text-lg font-semibold text-gray-900 pt-2">Cookies</h2>
@@ -53,11 +61,19 @@ export default function OchranaUdajuPage() {
         <p>
           Údaje držíme po dobu existence účtu a poté po dobu nutnou k ochraně práv.
           Máš právo na přístup, opravu, výmaz, omezení zpracování, námitku a stížnost
-          u Úřadu pro ochranu osobních údajů. Žádosti posílej na [DOPLNIT e-mail provozovatele].
+          u Úřadu pro ochranu osobních údajů. Žádosti posílej na{' '}
+          <a href={`mailto:${KONTAKT_EMAIL}`} className="text-primary underline">{KONTAKT_EMAIL}</a>
+          . Odpovíme nejpozději do 30 dnů. Stížnost můžeš podat u Úřadu pro ochranu osobních údajů (
+          <a href="https://uoou.gov.cz" className="text-primary underline" target="_blank" rel="noopener noreferrer">https://uoou.gov.cz</a>
+          ).
         </p>
 
         <p>
           Související dokument: <Link href="/podminky" className="underline">Podmínky používání</Link>
+        </p>
+
+        <p>
+          Tyto zásady platí od 1. 1. 2027.
         </p>
       </div>
     </div>

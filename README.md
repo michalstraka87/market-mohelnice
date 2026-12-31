@@ -44,4 +44,4 @@ Podrobnosti jsou v `SETUP.md`.
 
 ## Právní údaje
 
-V `/podminky` a `/ochrana-udaju` jsou placeholdery `[DOPLNIT]`. Před veřejným spuštěním je musí provozovatel vyplnit.
+Provozovatel a správce údajů je Ing. Michal Straka, Západní 1434/16, 789 85 Mohelnice. Kontakt: michal.straka.87@gmail.com, telefon 732 347 681. Podmínky a zásady ochrany údajů platí od 1. 1. 2027.
