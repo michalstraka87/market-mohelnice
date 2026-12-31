@@ -12,6 +12,7 @@ import ReportButton from '@/components/ReportButton'
 import type { ListingWithUser } from '@/lib/supabase/types'
 import { isListingExpired } from '@/lib/search'
 import { publicPageMetadata, SITE_DESCRIPTION, SITE_NAME, truncateMetaDescription } from '@/lib/seo'
+import { listingHasVisiblePhone, listingShowPhone } from '@/lib/messaging'
 
 interface PageProps {
   params: Promise<{ id: string }>
@@ -134,6 +135,11 @@ export default async function ListingDetailPage({ params }: PageProps) {
       </div>
     )
   }
+
+  const showPhone = listingShowPhone(l.show_phone)
+  const hasVisiblePhone = !isOwner && showPhone
+    ? await listingHasVisiblePhone(supabase, l.id)
+    : false
 
   const price = formatPrice(l)
   const seller = l.users
@@ -270,6 +276,7 @@ export default async function ListingDetailPage({ params }: PageProps) {
             sellerId={l.user_id}
             isOwner={isOwner}
             showPhone={l.show_phone}
+            hasVisiblePhone={hasVisiblePhone}
           />
 
           {seller?.id && (

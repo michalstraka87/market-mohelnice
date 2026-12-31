@@ -303,6 +303,10 @@ export type Database = {
         Args: { p_conversation_id: string }
         Returns: undefined
       }
+      listing_has_visible_phone: {
+        Args: { p_listing_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       price_type_enum: PriceType

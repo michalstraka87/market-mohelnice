@@ -109,3 +109,31 @@ export async function countUnreadMessages(
 export function listingShowPhone(value: boolean | null | undefined): boolean {
   return value !== false
 }
+
+export function isMissingFunctionError(error: { message?: string; code?: string } | null | undefined): boolean {
+  if (!error) return false
+  const message = (error.message ?? '').toLowerCase()
+  return (
+    error.code === 'PGRST202' ||
+    error.code === '42883' ||
+    message.includes('could not find the function') ||
+    message.includes('does not exist')
+  )
+}
+
+/** true/false when the RPC exists, null when it is missing and UI should fall back. */
+export async function listingHasVisiblePhone(
+  supabase: SupabaseClient,
+  listingId: string,
+): Promise<boolean | null> {
+  const { data, error } = await supabase.rpc('listing_has_visible_phone', {
+    p_listing_id: listingId,
+  })
+
+  if (error) {
+    if (isMissingFunctionError(error) || isMissingRelationError(error)) return null
+    return null
+  }
+
+  return Boolean(data)
+}
