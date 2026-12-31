@@ -33,7 +33,7 @@ V `.env.local` i ve Vercelu:
 ```
 NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=...
-NEXT_PUBLIC_SITE_URL=https://market-mohelnice.vercel.app
+NEXT_PUBLIC_SITE_URL=https://www.marketmohelnice.cz
 ```
 
 Anon klíč je veřejný klientský klíč. Service role klíč do frontendu nedávej.
@@ -42,8 +42,8 @@ Anon klíč je veřejný klientský klíč. Service role klíč do frontendu ned
 
 V Supabase → Authentication → URL Configuration:
 
-- Site URL: produkční adresa
-- Redirect URLs: `https://<tvoje-domena>/auth/callback` a `http://localhost:3000/auth/callback`
+- Site URL: `https://www.marketmohelnice.cz`
+- Redirect URLs: `https://www.marketmohelnice.cz/auth/callback` a `http://localhost:3000/auth/callback`
 
 Uprav e-mailové šablony (potvrzení registrace, reset hesla) na češtinu, pokud ještě nejsou.
 

@@ -1,19 +1,18 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextRequest, NextResponse } from 'next/server'
+import { SITE_URL } from '@/lib/constants'
 import { safeInternalPath } from '@/lib/safe-redirect'
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
   const code = searchParams.get('code')
   const next = safeInternalPath(searchParams.get('next'), '/')
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://marketmohelnice.cz'
-
   if (!code) {
-    return NextResponse.redirect(`${siteUrl}/prihlaseni?error=no_code`)
+    return NextResponse.redirect(`${SITE_URL}/prihlaseni?error=no_code`)
   }
 
   // Připravíme response – cookies se nastaví na ni přes setAll
-  const response = NextResponse.redirect(`${siteUrl}${next}`)
+  const response = NextResponse.redirect(`${SITE_URL}${next}`)
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -36,7 +35,7 @@ export async function GET(request: NextRequest) {
 
   if (error || !data.user) {
     console.error('[auth/callback] exchangeCodeForSession error:', error?.message)
-    return NextResponse.redirect(`${siteUrl}/prihlaseni?error=auth`)
+    return NextResponse.redirect(`${SITE_URL}/prihlaseni?error=auth`)
   }
 
   // Vytvoř řádek v public.users pokud ještě neexistuje

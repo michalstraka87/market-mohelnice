@@ -7,13 +7,21 @@ import Navbar from '@/components/layout/Navbar'
 import IosInstallHint from '@/components/pwa/IosInstallHint'
 import InstallPromptCapture from '@/components/pwa/InstallPromptCapture'
 import InstallPromoBanner from '@/components/pwa/InstallPromoBanner'
-import { PRIMARY_COLOR } from '@/lib/constants'
+import { PRIMARY_COLOR, SITE_URL } from '@/lib/constants'
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: 'Market Mohelnice — Místní market Mohelnice a okolí',
   description: 'Komunitní marketplace pro Mohelnici a okolí. Nabídni nebo najdi věci, služby a zboží od sousedů.',
   keywords: 'mohelnice, bazar, marketplace, prodej, koupě, výměna',
   applicationName: 'Market Mohelnice',
+  openGraph: {
+    title: 'Market Mohelnice — Místní market Mohelnice a okolí',
+    description: 'Komunitní marketplace pro Mohelnici a okolí. Nabídni nebo najdi věci, služby a zboží od sousedů.',
+    siteName: 'Market Mohelnice',
+    locale: 'cs_CZ',
+    type: 'website',
+  },
   appleWebApp: {
     capable: true,
     title: 'Market Mohelnice',

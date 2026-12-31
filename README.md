@@ -2,7 +2,7 @@
 
 Komunitní marketplace pro Mohelnici a okolí. Lidé nabízejí, darují a shánějí věci bez poplatků a bez prostředníků.
 
-Produkce: [https://market-mohelnice.vercel.app](https://market-mohelnice.vercel.app)
+Produkce: [https://www.marketmohelnice.cz](https://www.marketmohelnice.cz)
 
 ## Co aplikace umí
 

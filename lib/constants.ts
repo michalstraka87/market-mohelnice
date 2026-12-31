@@ -58,3 +58,11 @@ export const PRICE_TYPE_LABELS: Record<string, string> = {
 
 export const PRIMARY_COLOR = '#DA251D'
 export const PRIMARY_COLOR_HOVER = '#AB0D07'
+
+/** Visible host shown to users (without www). */
+export const SITE_HOST = 'marketmohelnice.cz'
+
+const DEFAULT_SITE_URL = 'https://www.marketmohelnice.cz'
+
+/** Canonical absolute origin. Override with NEXT_PUBLIC_SITE_URL for local/dev. */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') || DEFAULT_SITE_URL)
