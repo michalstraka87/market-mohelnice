@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
 
   const url =
     `https://nominatim.openstreetmap.org/reverse` +
-    `?lat=${encodeURIComponent(String(lat))}&lon=${encodeURIComponent(String(lon))}&format=json`
+    `?lat=${encodeURIComponent(String(lat))}&lon=${encodeURIComponent(String(lon))}&format=json&addressdetails=1`
 
   try {
     const res = await fetch(url, {

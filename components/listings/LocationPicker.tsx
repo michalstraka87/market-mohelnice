@@ -3,14 +3,16 @@
 import { useState, useRef, useCallback } from 'react'
 import dynamic from 'next/dynamic'
 import { MOHELNICE } from '@/lib/mohelnice'
+import { formatPlaceLabel, type NominatimPlace } from '@/lib/place-label'
 
 const LocationMap = dynamic(() => import('./LocationMap'), { ssr: false })
 
-interface NominatimResult {
+interface NominatimResult extends NominatimPlace {
   place_id: number
   display_name: string
   lat: string
   lon: string
+  label?: string
 }
 
 interface Selected {
@@ -68,9 +70,11 @@ export default function LocationPicker({ lat, lng, locationName, onLocationChang
     onLocationChange(newLat, newLng, name)
   }
 
+  const resultLabel = (r: NominatimResult) =>
+    r.label?.trim() || formatPlaceLabel(r) || r.display_name.split(',')[0].trim()
+
   const handleResult = (r: NominatimResult) => {
-    const name = r.display_name.split(',')[0].trim()
-    pick(parseFloat(r.lat), parseFloat(r.lon), name)
+    pick(parseFloat(r.lat), parseFloat(r.lon), resultLabel(r))
   }
 
   const handleMapClick = useCallback(async (clickLat: number, clickLng: number) => {
@@ -81,16 +85,8 @@ export default function LocationPicker({ lat, lng, locationName, onLocationChang
     try {
       const res = await fetch(`/api/reverse-geocode?lat=${clickLat}&lon=${clickLng}`)
       const data = await res.json()
-      if (data?.address) {
-        const addr = data.address
-        const name =
-          addr.road ||
-          addr.hamlet ||
-          addr.village ||
-          addr.town ||
-          addr.city ||
-          data.display_name?.split(',')[0] ||
-          'Vybrané místo'
+      if (data?.address || data?.display_name) {
+        const name = formatPlaceLabel(data) || 'Vybrané místo'
         pick(clickLat, clickLng, name)
       }
     } catch {
@@ -133,7 +129,7 @@ export default function LocationPicker({ lat, lng, locationName, onLocationChang
                   onMouseDown={() => handleResult(r)}
                   className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 truncate"
                 >
-                  {r.display_name}
+                  {resultLabel(r)}
                 </button>
               </li>
             ))}
