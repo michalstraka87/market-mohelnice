@@ -86,8 +86,9 @@ export default function CameraCapture({ disabled = false, onCapture }: CameraCap
 
   useEffect(() => {
     const coarse = window.matchMedia('(pointer: coarse)').matches
+    const touch = navigator.maxTouchPoints > 0
     const hasMedia = typeof navigator.mediaDevices?.getUserMedia === 'function'
-    if (coarse) {
+    if (coarse || (touch && window.matchMedia('(hover: none)').matches)) {
       setMode('native')
     } else if (hasMedia) {
       setMode('webcam')
@@ -279,25 +280,27 @@ export default function CameraCapture({ disabled = false, onCapture }: CameraCap
               </button>
             </div>
 
-            <div className="bg-black">
-              {previewUrl ? (
-                // Náhled vyfoceného snímku před přidáním do inzerátu
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={previewUrl}
-                  alt="Náhled vyfocené fotky"
-                  className="mx-auto max-h-[60vh] w-full object-contain"
-                />
-              ) : (
-                <video
-                  ref={videoRef}
-                  className="mx-auto max-h-[60vh] w-full object-contain"
-                  playsInline
-                  muted
-                  autoPlay
-                />
-              )}
-            </div>
+            {!error && (
+              <div className="bg-black">
+                {previewUrl ? (
+                  // Náhled vyfoceného snímku před přidáním do inzerátu
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={previewUrl}
+                    alt="Náhled vyfocené fotky"
+                    className="mx-auto max-h-[60vh] w-full object-contain"
+                  />
+                ) : (
+                  <video
+                    ref={videoRef}
+                    className="mx-auto max-h-[60vh] w-full object-contain"
+                    playsInline
+                    muted
+                    autoPlay
+                  />
+                )}
+              </div>
+            )}
 
             <div className="space-y-3 p-4">
               {starting && !error && (
