@@ -44,7 +44,7 @@ export type City = (typeof CITIES)[number]
 export const SYMBOLIC_OPTIONS = [
   { id: 'cokolada', label: 'Čokoláda 🍫' },
   { id: 'kava',     label: 'Káva ☕' },
-  { id: 'pivo',     label: 'Pivo 🍺' },
+  { id: 'lahvac',   label: 'Lahváč 🍺' },
   { id: 'banany',   label: '5 banánů 🍌' },
   { id: 'vlastni',  label: 'Vlastní text ✏️' },
 ] as const

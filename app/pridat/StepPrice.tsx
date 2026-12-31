@@ -19,7 +19,7 @@ interface PriceOption {
 
 const PRICE_OPTIONS: PriceOption[] = [
   { id: 'free',       label: 'Zdarma',          desc: 'Dáváš věc zadarmo komunitě',          icon: '🎁' },
-  { id: 'symbolic',   label: 'Symbolická cena',  desc: 'Čokoláda, káva, pivo nebo vlastní',   icon: '☕' },
+  { id: 'symbolic',   label: 'Symbolická cena',  desc: 'Čokoláda, káva, lahváč nebo vlastní',   icon: '☕' },
   { id: 'fixed',      label: 'Pevná cena',       desc: 'Zadáš konkrétní částku v Kč',         icon: '💰' },
   { id: 'negotiable', label: 'Dohodou',          desc: 'Cena se domluví při kontaktu',        icon: '🤝' },
 ]

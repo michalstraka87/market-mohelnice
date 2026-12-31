@@ -1,5 +1,5 @@
 export type PriceType = 'free' | 'symbolic' | 'fixed' | 'negotiable'
-export type SymbolicPrice = 'cokolada' | 'kava' | 'pivo' | 'banany' | 'vlastni'
+export type SymbolicPrice = 'cokolada' | 'kava' | 'pivo' | 'lahvac' | 'banany' | 'vlastni'
 
 export type Database = {
   public: {
