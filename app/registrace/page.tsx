@@ -4,9 +4,8 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { mapAuthError } from '@/lib/auth-errors'
+import { SITE_URL } from '@/lib/constants'
 import RegistrationInstallPromo from '@/components/pwa/RegistrationInstallPromo'
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://marketmohelnice.cz'
 
 export default function RegistracePage() {
   const supabase = createClient()

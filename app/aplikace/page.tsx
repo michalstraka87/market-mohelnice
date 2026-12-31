@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import InstallGuide from '@/components/pwa/InstallGuide'
+import { SITE_HOST } from '@/lib/constants'
 
 export const metadata: Metadata = {
   title: 'Stáhni si Market Mohelnice do mobilu',
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 const FAQ = [
   {
     q: 'Je to bezpečné a zdarma?',
-    a: 'Ano. Market je zdarma a nestahuješ nic z neznámého obchodu. Ikona na ploše jen otevře stejný web market-mohelnice.vercel.app, který už znáš z prohlížeče.',
+    a: `Ano. Market je zdarma a nestahuješ nic z neznámého obchodu. Ikona na ploše jen otevře stejný web ${SITE_HOST}, který už znáš z prohlížeče.`,
   },
   {
     q: 'Musím aplikaci aktualizovat?',
