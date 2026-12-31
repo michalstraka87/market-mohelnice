@@ -9,6 +9,7 @@ import { Suspense } from 'react'
 import type { ListingRow } from '@/lib/supabase/types'
 import { sanitizeSearchQuery } from '@/lib/search'
 import { applyPriceFilter, hasActiveListingFilters, parsePriceFilter } from '@/lib/price-filter'
+import { isOldestListingSort, parseListingSort } from '@/lib/listing-sort'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
@@ -17,17 +18,19 @@ export const metadata: Metadata = {
 }
 
 interface PageProps {
-  searchParams: Promise<{ kategorie?: string; q?: string; cena?: string }>
+  searchParams: Promise<{ kategorie?: string; q?: string; cena?: string; razeni?: string }>
 }
 
 async function ListingsGrid({
   category,
   query,
   price,
+  sort,
 }: {
   category?: string
   query?: string
   price?: string
+  sort: ReturnType<typeof parseListingSort>
 }) {
   const supabase = await createClient()
 
@@ -42,7 +45,7 @@ async function ListingsGrid({
       .eq('is_active', true)
       .eq('is_sold', false)
       .gt('expires_at', nowIso)
-      .order('created_at', { ascending: false })
+      .order('created_at', { ascending: isOldestListingSort(sort) })
       .limit(48)
 
     if (category) req = req.eq('category', category)
@@ -115,6 +118,7 @@ export default async function HomePage({ searchParams }: PageProps) {
   const category = params.kategorie
   const query    = params.q
   const price    = parsePriceFilter(params.cena)
+  const sort     = parseListingSort(params.razeni)
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-6">
@@ -130,11 +134,11 @@ export default async function HomePage({ searchParams }: PageProps) {
 
       <Suspense fallback={<div className="h-24 mb-6" />}>
         <SearchBar defaultValue={query} />
-        <CategoryFilter activeCategory={category} activePrice={price} />
+        <CategoryFilter activeCategory={category} activePrice={price} activeSort={sort} />
       </Suspense>
 
-      <Suspense key={`${category}-${query}-${price}`} fallback={<ListingsSkeletonGrid />}>
-        <ListingsGrid category={category} query={query} price={price} />
+      <Suspense key={`${category}-${query}-${price}-${sort}`} fallback={<ListingsSkeletonGrid />}>
+        <ListingsGrid category={category} query={query} price={price} sort={sort} />
       </Suspense>
     </div>
   )
