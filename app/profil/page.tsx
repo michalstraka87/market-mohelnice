@@ -314,7 +314,7 @@ export default function ProfilPage() {
                   />
                   <div>
                     <h2 className="text-xl font-bold text-gray-900">{prof?.full_name}</h2>
-                    <p className="text-gray-500 text-sm">📍 {prof?.city || '—'}</p>
+                    <p className="text-gray-500 text-sm">📍 {prof?.city || 'Neuvedeno'}</p>
                     {prof?.phone && <p className="text-gray-500 text-sm">📞 {prof.phone}</p>}
                     <p className="text-gray-500 text-sm">
                       Výchozí místo předání: {preferredFromProfile(prof).name}
@@ -343,7 +343,7 @@ export default function ProfilPage() {
 
               <div className="grid grid-cols-3 gap-4 mt-4 pt-4 border-t border-gray-100">
                 <div className="text-center">
-                  <p className="text-2xl font-bold text-gray-900">⭐ {prof?.rating_avg?.toFixed(1) || '—'}</p>
+                  <p className="text-2xl font-bold text-gray-900">⭐ {prof?.rating_avg != null ? prof.rating_avg.toFixed(1) : ''}</p>
                   <p className="text-xs text-gray-500 mt-1">{prof?.rating_count || 0} hodnocení</p>
                 </div>
                 <div className="text-center">
