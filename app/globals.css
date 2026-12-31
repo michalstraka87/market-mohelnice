@@ -42,15 +42,6 @@ body {
   border-radius: 4px;
 }
 
-/* Scrollbar pro category chips */
-.chips-scroll {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-.chips-scroll::-webkit-scrollbar {
-  display: none;
-}
-
 /* Drag & drop zóna */
 .dropzone-active {
   border-color: var(--primary) !important;
