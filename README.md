@@ -33,6 +33,7 @@ Existující produkční databáze, v tomto pořadí:
 4. `supabase/image-webp-storage.sql`
 5. `supabase/messaging.sql`
 6. `supabase/messaging-phone-flag.sql`
+7. `supabase/message-notifications.sql`
 
 Bez těchto skriptů může aplikace běžet v omezeném režimu (například bez hlášení nebo blokace).
 
@@ -40,8 +41,9 @@ Bez těchto skriptů může aplikace běžet v omezeném režimu (například be
 
 1. Zkopíruj `.env.local` s `NEXT_PUBLIC_SUPABASE_URL` a `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 2. Volitelně nastav `NEXT_PUBLIC_SITE_URL`
-3. `npm install`
-4. `npm run dev`
+3. Pro e-mailová upozornění na zprávy nastav `RESEND_API_KEY` a `SUPABASE_SERVICE_ROLE_KEY`, volitelně `NOTIFY_FROM`
+4. `npm install`
+5. `npm run dev`
 
 Podrobnosti jsou v `SETUP.md`.
 

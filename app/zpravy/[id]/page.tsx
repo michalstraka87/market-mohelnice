@@ -10,6 +10,7 @@ import {
   mapMessagingError,
   MESSAGE_MAX_LENGTH,
   MESSAGE_POLL_MS,
+  requestMessageNotification,
 } from '@/lib/messaging'
 
 type MessageRow = {
@@ -204,6 +205,7 @@ export default function ZpravaThreadPage() {
 
     if (data) {
       setMessages(prev => prev.map(message => message.id === optimisticId ? data as MessageRow : message))
+      requestMessageNotification(data.id)
       return
     }
 

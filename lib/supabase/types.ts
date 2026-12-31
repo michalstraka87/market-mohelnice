@@ -17,6 +17,7 @@ export type Database = {
           is_verified: boolean
           is_admin: boolean
           is_blocked: boolean
+          email_notifications: boolean
           rating_avg: number
           rating_count: number
           created_at: string
@@ -33,6 +34,7 @@ export type Database = {
           is_verified?: boolean
           is_admin?: boolean
           is_blocked?: boolean
+          email_notifications?: boolean
           rating_avg?: number
           rating_count?: number
           created_at?: string
@@ -249,6 +251,35 @@ export type Database = {
           }
         ]
       }
+      message_notifications: {
+        Row: {
+          conversation_id: string
+          recipient_id: string
+          last_sent_at: string | null
+        }
+        Insert: {
+          conversation_id: string
+          recipient_id: string
+          last_sent_at?: string | null
+        }
+        Update: Partial<Database['public']['Tables']['message_notifications']['Insert']>
+        Relationships: [
+          {
+            foreignKeyName: 'message_notifications_conversation_id_fkey'
+            columns: ['conversation_id']
+            isOneToOne: false
+            referencedRelation: 'conversations'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'message_notifications_recipient_id_fkey'
+            columns: ['recipient_id']
+            isOneToOne: false
+            referencedRelation: 'users'
+            referencedColumns: ['id']
+          }
+        ]
+      }
       messages: {
         Row: {
           id: string
@@ -306,6 +337,23 @@ export type Database = {
       listing_has_visible_phone: {
         Args: { p_listing_id: string }
         Returns: boolean
+      }
+      claim_message_notification: {
+        Args: { p_conversation_id: string; p_recipient_id: string }
+        Returns: {
+          claimed: boolean
+          claimed_at: string | null
+          previous_sent_at: string | null
+        }[]
+      }
+      release_message_notification: {
+        Args: {
+          p_conversation_id: string
+          p_recipient_id: string
+          p_claimed_at: string
+          p_previous_sent_at: string | null
+        }
+        Returns: undefined
       }
     }
     Enums: {

@@ -50,6 +50,7 @@ export default function OchranaUdajuPage() {
           Telefon prodávajícího se zobrazí až přihlášenému zájemci. Provozní zpracovatelé
           jsou poskytovatel hostingu Vercel a databáze/úložiště Supabase. Údaje neprodáváme.
           Data jsou uložena na serverech Supabase v EU. Vercel může zpracovávat technické údaje i mimo EU na základě standardních smluvních doložek.
+          E-mailová upozornění na nové zprávy odesílá zpracovatel Resend a v profilu je můžeš vypnout.
         </p>
 
         <h2 className="text-lg font-semibold text-gray-900 pt-2">Cookies</h2>
