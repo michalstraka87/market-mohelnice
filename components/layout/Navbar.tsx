@@ -4,7 +4,8 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { completeSignOut } from '@/lib/auth-sign-out'
-import { countUnreadMessages, MESSAGE_POLL_MS } from '@/lib/messaging'
+import { useUnreadMessages } from '@/components/messages/UnreadMessagesProvider'
+import { formatUnreadBadge, unreadCountAria } from '@/lib/unread-notices'
 import { useEffect, useState } from 'react'
 import type { User } from '@supabase/supabase-js'
 
@@ -14,7 +15,7 @@ export default function Navbar() {
   const [isAdmin, setIsAdmin] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
-  const [unreadCount, setUnreadCount] = useState(0)
+  const { unreadCount } = useUnreadMessages()
   const supabase = createClient()
 
   // onAuthStateChange musí být SYNCHRONNÍ — async callback drží auth lock
@@ -35,23 +36,6 @@ export default function Navbar() {
         setIsAdmin(data?.is_admin ?? false)
       })
   }, [user])
-
-  useEffect(() => {
-    if (!user) { setUnreadCount(0); return }
-    let cancelled = false
-
-    const loadUnread = async () => {
-      const count = await countUnreadMessages(supabase, user.id)
-      if (!cancelled) setUnreadCount(count)
-    }
-
-    loadUnread()
-    const timer = window.setInterval(loadUnread, MESSAGE_POLL_MS)
-    return () => {
-      cancelled = true
-      window.clearInterval(timer)
-    }
-  }, [user, pathname, supabase])
 
   // Zavři menu při změně stránky
   useEffect(() => { setMenuOpen(false) }, [pathname])
@@ -89,7 +73,7 @@ export default function Navbar() {
                 Zprávy
                 {unreadCount > 0 && (
                   <span className="absolute -top-2 -right-3 min-w-4 h-4 px-1 rounded-full text-[10px] leading-4 text-white text-center" style={{ backgroundColor: '#DA251D' }}>
-                    {unreadCount > 9 ? '9+' : unreadCount}
+                    {formatUnreadBadge(unreadCount)}
                   </span>
                 )}
               </Link>
@@ -131,8 +115,8 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* Mobilní — tlačítko + hamburger */}
-          <div className="flex md:hidden items-center gap-2 flex-shrink-0">
+          {/* Mobilní: tlačítko, zprávy a hamburger */}
+          <div className="flex md:hidden items-center gap-1 flex-shrink-0">
             <Link
               href="/pridat"
               className="brand-fill flex items-center gap-1 text-sm font-medium text-white px-3 py-2 rounded-full"
@@ -140,16 +124,40 @@ export default function Navbar() {
               <span>+</span>
               <span className="hidden xs:inline">Přidat</span>
             </Link>
+            {user && (
+              <Link
+                href="/zpravy"
+                className="relative p-2 rounded-lg hover:bg-gray-100 transition-colors"
+                aria-label={unreadCount > 0 ? `Zprávy, ${unreadCountAria(unreadCount)}` : 'Zprávy'}
+              >
+                <svg viewBox="0 0 24 24" className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                  <rect x="3.5" y="5.5" width="17" height="13" rx="2" />
+                  <path d="M4 7.5 12 13l8-5.5" />
+                </svg>
+                {unreadCount > 0 && (
+                  <span className="absolute top-0.5 right-0.5 min-w-4 h-4 px-1 rounded-full text-[10px] leading-4 text-white text-center" style={{ backgroundColor: '#DA251D' }}>
+                    {formatUnreadBadge(unreadCount)}
+                  </span>
+                )}
+              </Link>
+            )}
             <button
               onClick={() => setMenuOpen(v => !v)}
-              className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
-              aria-label="Otevřít menu"
+              className="relative p-2 rounded-lg hover:bg-gray-100 transition-colors"
+              aria-label={user && unreadCount > 0 ? `Otevřít menu, ${unreadCountAria(unreadCount)}` : 'Otevřít menu'}
             >
               <div className="w-5 flex flex-col gap-1">
                 <span className={`block h-0.5 bg-gray-600 transition-all duration-200 ${menuOpen ? 'rotate-45 translate-y-1.5' : ''}`} />
                 <span className={`block h-0.5 bg-gray-600 transition-all duration-200 ${menuOpen ? 'opacity-0' : ''}`} />
                 <span className={`block h-0.5 bg-gray-600 transition-all duration-200 ${menuOpen ? '-rotate-45 -translate-y-1.5' : ''}`} />
               </div>
+              {user && unreadCount > 0 && !menuOpen && (
+                <span
+                  className="absolute top-1 right-1 h-2.5 w-2.5 rounded-full ring-2 ring-white"
+                  style={{ backgroundColor: '#DA251D' }}
+                  aria-hidden="true"
+                />
+              )}
             </button>
           </div>
         </div>
@@ -172,7 +180,7 @@ export default function Navbar() {
               <span>✉️ Zprávy</span>
               {unreadCount > 0 && (
                 <span className="min-w-5 h-5 px-1.5 rounded-full text-[11px] leading-5 text-white text-center" style={{ backgroundColor: '#DA251D' }}>
-                  {unreadCount > 9 ? '9+' : unreadCount}
+                  {formatUnreadBadge(unreadCount)}
                 </span>
               )}
             </Link>
