@@ -29,6 +29,7 @@ Existující produkční databáze, v tomto pořadí:
 1. `supabase/security-hardening.sql`
 2. `supabase/launch-features.sql`
 3. `supabase/preferred-location.sql`
+4. `supabase/image-webp-storage.sql`
 
 Bez těchto skriptů může aplikace běžet v omezeném režimu (například bez hlášení nebo blokace).
 

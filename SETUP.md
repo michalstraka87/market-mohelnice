@@ -17,6 +17,7 @@
 1. `supabase/security-hardening.sql`
 2. `supabase/launch-features.sql`
 3. `supabase/preferred-location.sql`
+4. `supabase/image-webp-storage.sql`
 
 Po těchto skriptech nastav prvního admina v SQL editoru (auth.uid() je tam prázdné, proto to musí běžet jako vlastník databáze):
 
@@ -49,7 +50,7 @@ Uprav e-mailové šablony (potvrzení registrace, reset hesla) na češtinu, pok
 
 ## 5. Storage
 
-Buckety `listings-photos` a `avatars` mají být public. Politiky jsou v SQL skriptech výše.
+Buckety `listings-photos` a `avatars` mají být public. Politiky jsou v SQL skriptech výše. Po `supabase/image-webp-storage.sql` buckety přijímají JPEG, PNG, WEBP a GIF.
 
 ## 6. Spuštění
 
