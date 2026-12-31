@@ -1,18 +1,31 @@
 export const dynamic = 'force-dynamic'
 
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import { ToastProvider } from '@/components/ui/ToastProvider'
 import Navbar from '@/components/layout/Navbar'
+import IosInstallHint from '@/components/pwa/IosInstallHint'
+import { PRIMARY_COLOR } from '@/lib/constants'
 
 export const metadata: Metadata = {
   title: 'Market Mohelnice — Místní market Mohelnice a okolí',
   description: 'Komunitní marketplace pro Mohelnici a okolí. Nabídni nebo najdi věci, služby a zboží od sousedů.',
   keywords: 'mohelnice, bazar, marketplace, prodej, koupě, výměna',
-  icons: {
-    icon: '/images/favicon.png',
-    apple: '/images/favicon.png',
+  applicationName: 'Market Mohelnice',
+  appleWebApp: {
+    capable: true,
+    title: 'Market Mohelnice',
+    statusBarStyle: 'default',
   },
+  other: {
+    'apple-mobile-web-app-capable': 'yes',
+  },
+}
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: PRIMARY_COLOR,
 }
 
 export default function RootLayout({
@@ -28,6 +41,7 @@ export default function RootLayout({
           <main className="flex-1">
             {children}
           </main>
+          <IosInstallHint />
           <footer className="bg-white border-t border-gray-200 py-6 mt-12">
             <div className="max-w-6xl mx-auto px-4 text-center text-sm text-gray-500 space-y-2">
               <div className="flex justify-center gap-4 flex-wrap">
