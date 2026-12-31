@@ -62,7 +62,7 @@ export default function PhotoGallery({ photos, title }: PhotoGalleryProps) {
               key={i}
               onClick={() => setActiveIndex(i)}
               className={`relative flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-all
-                ${i === activeIndex ? 'border-red-500 opacity-100' : 'border-transparent opacity-60 hover:opacity-80'}`}
+                ${i === activeIndex ? 'border-primary opacity-100' : 'border-transparent opacity-60 hover:opacity-80'}`}
             >
               <Image
                 src={photo}

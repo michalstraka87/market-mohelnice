@@ -49,7 +49,7 @@ async function ListingsGrid({
 
   if (error) {
     return (
-      <p className="text-center text-red-500 py-12">
+      <p className="text-center text-primary py-12">
         Chyba při načítání inzerátů. Zkuste to znovu.
       </p>
     )

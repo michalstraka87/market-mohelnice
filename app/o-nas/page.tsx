@@ -73,8 +73,7 @@ export default function ONasPage() {
         </p>
         <Link
           href="/"
-          className="inline-block mt-6 px-6 py-3 rounded-full text-white font-medium text-sm transition-opacity hover:opacity-90"
-          style={{ backgroundColor: '#E84040' }}
+          className="brand-fill inline-block mt-6 px-6 py-3 rounded-full text-white font-medium text-sm transition-colors"
         >
           Procházet inzeráty
         </Link>
@@ -121,8 +120,7 @@ export default function ONasPage() {
         <ul className="space-y-3">
           {PRAVIDLA.map((p, i) => (
             <li key={i} className="flex items-start gap-3 text-sm text-gray-700">
-              <span className="flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold text-white mt-0.5"
-                style={{ backgroundColor: '#E84040' }}>
+              <span className="brand-fill flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold text-white mt-0.5">
                 {i + 1}
               </span>
               <div>
@@ -145,8 +143,7 @@ export default function ONasPage() {
             { krok: '4', nadpis: 'Předejte si věc', text: 'Sejděte se osobně, věc si prohlédněte a předejte. Jednoduše.' },
           ].map(({ krok, nadpis, text }) => (
             <div key={krok} className="flex gap-4 items-start">
-              <div className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold text-white flex-shrink-0"
-                style={{ backgroundColor: '#E84040' }}>
+              <div className="brand-fill w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold text-white flex-shrink-0">
                 {krok}
               </div>
               <div>
@@ -164,8 +161,7 @@ export default function ONasPage() {
         <div className="flex justify-center gap-3 flex-wrap">
           <Link
             href="/registrace"
-            className="px-6 py-2.5 rounded-full text-white font-medium text-sm transition-opacity hover:opacity-90"
-            style={{ backgroundColor: '#E84040' }}
+            className="brand-fill px-6 py-2.5 rounded-full text-white font-medium text-sm transition-colors"
           >
             Zaregistrovat se
           </Link>

@@ -243,7 +243,7 @@ export default function ProfilPage() {
 
   const inputClass = `w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm
     focus:outline-none focus:ring-2 focus:border-transparent placeholder-gray-400`
-  const ringStyle = { '--tw-ring-color': '#E84040' } as React.CSSProperties
+  const ringStyle = { '--tw-ring-color': '#DA251D' } as React.CSSProperties
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
@@ -251,7 +251,7 @@ export default function ProfilPage() {
         <h1 className="text-2xl font-bold text-gray-900">Můj profil</h1>
         <button
           onClick={handleSignOut}
-          className="text-sm text-gray-500 hover:text-red-500 transition-colors"
+          className="text-sm text-gray-500 hover:text-primary transition-colors"
         >
           Odhlásit
         </button>
@@ -297,7 +297,7 @@ export default function ProfilPage() {
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full bg-gradient-to-br from-red-400 to-red-600 flex items-center justify-center text-2xl text-white">
+                      <div className="w-full h-full bg-gradient-to-br from-primary to-primary-hover flex items-center justify-center text-2xl text-white">
                         👤
                       </div>
                     )}
@@ -335,7 +335,7 @@ export default function ProfilPage() {
               )}
 
               {prof?.is_blocked && (
-                <div className="mt-4 bg-red-50 border border-red-100 rounded-xl p-4 text-sm text-red-700">
+                <div className="mt-4 bg-red-50 border border-red-100 rounded-xl p-4 text-sm text-primary-hover">
                   Účet je zablokovaný, protože průměrné hodnocení je {BLOCK_MAX_AVG} hvězdy nebo méně
                   po alespoň {BLOCK_MIN_RATINGS} hodnoceních. Nové inzeráty a příspěvky teď nelze přidávat.
                 </div>
@@ -430,8 +430,7 @@ export default function ProfilPage() {
                 <button
                   onClick={handleSave}
                   disabled={saving || !form.full_name.trim()}
-                  className="px-6 py-2.5 rounded-xl text-white text-sm font-medium disabled:opacity-50 transition-opacity"
-                  style={{ backgroundColor: '#E84040' }}
+                  className="brand-fill px-6 py-2.5 rounded-xl text-white text-sm font-medium disabled:opacity-50 transition-colors"
                 >
                   {saving ? 'Ukládám...' : 'Uložit'}
                 </button>
@@ -454,8 +453,7 @@ export default function ProfilPage() {
             <p className="text-sm text-gray-500">{listings.length} inzerátů celkem</p>
             <Link
               href="/pridat"
-              className="px-4 py-2 rounded-xl text-white text-sm font-medium"
-              style={{ backgroundColor: '#E84040' }}
+              className="brand-fill px-4 py-2 rounded-xl text-white text-sm font-medium"
             >
               + Přidat inzerát
             </Link>
@@ -467,8 +465,7 @@ export default function ProfilPage() {
               <p className="text-gray-500">Zatím žádné inzeráty</p>
               <Link
                 href="/pridat"
-                className="inline-block mt-4 px-6 py-2.5 rounded-xl text-white text-sm font-medium"
-                style={{ backgroundColor: '#E84040' }}
+                className="brand-fill inline-block mt-4 px-6 py-2.5 rounded-xl text-white text-sm font-medium"
               >
                 Přidat první inzerát
               </Link>
@@ -500,7 +497,7 @@ export default function ProfilPage() {
                     <div className="flex items-start justify-between gap-2">
                       <Link
                         href={`/inzerat/${listing.id}`}
-                        className="font-medium text-gray-900 hover:text-red-500 transition-colors truncate"
+                        className="font-medium text-gray-900 hover:text-primary transition-colors truncate"
                       >
                         {listing.title}
                       </Link>
@@ -542,7 +539,7 @@ export default function ProfilPage() {
                     )}
                     <button
                       onClick={() => handleDelete(listing.id)}
-                      className="text-xs px-3 py-1.5 rounded-lg border border-red-100 text-red-500 hover:bg-red-50 transition-colors"
+                      className="text-xs px-3 py-1.5 rounded-lg border border-red-100 text-primary hover:bg-red-50 transition-colors"
                     >
                       Smazat
                     </button>

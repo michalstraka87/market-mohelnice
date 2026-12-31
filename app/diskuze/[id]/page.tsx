@@ -70,7 +70,7 @@ export default function PostDetailPage() {
     setReplies(prev => prev.filter(r => r.id !== replyId))
   }
 
-  const ringStyle = { '--tw-ring-color': '#E84040' } as React.CSSProperties
+  const ringStyle = { '--tw-ring-color': '#DA251D' } as React.CSSProperties
 
   if (loading) {
     return <div className="max-w-3xl mx-auto px-4 py-12 text-center text-gray-400">Načítám…</div>
@@ -80,7 +80,7 @@ export default function PostDetailPage() {
     return (
       <div className="max-w-3xl mx-auto px-4 py-12 text-center">
         <p className="text-gray-500">Příspěvek nenalezen.</p>
-        <Link href="/diskuze" className="text-sm mt-4 inline-block" style={{ color: '#E84040' }}>← Zpět na diskuzi</Link>
+        <Link href="/diskuze" className="text-sm mt-4 inline-block" style={{ color: '#DA251D' }}>← Zpět na diskuzi</Link>
       </div>
     )
   }
@@ -103,7 +103,7 @@ export default function PostDetailPage() {
           {user?.id === post.user_id && (
             <button
               onClick={handleDeletePost}
-              className="text-xs text-red-400 hover:text-red-600 flex-shrink-0 transition-colors"
+              className="text-xs text-primary hover:text-primary-hover flex-shrink-0 transition-colors"
             >
               Smazat
             </button>
@@ -145,7 +145,7 @@ export default function PostDetailPage() {
                   {user?.id === reply.user_id && (
                     <button
                       onClick={() => handleDeleteReply(reply.id)}
-                      className="text-red-400 hover:text-red-600 transition-colors"
+                      className="text-primary hover:text-primary-hover transition-colors"
                     >
                       Smazat
                     </button>
@@ -177,8 +177,7 @@ export default function PostDetailPage() {
               <button
                 type="submit"
                 disabled={posting || !text.trim()}
-                className="px-5 py-2 rounded-xl text-white text-sm font-medium disabled:opacity-50"
-                style={{ backgroundColor: '#E84040' }}
+                className="brand-fill px-5 py-2 rounded-xl text-white text-sm font-medium disabled:opacity-50"
               >
                 {posting ? 'Odesílám…' : 'Odpovědět'}
               </button>
@@ -187,7 +186,7 @@ export default function PostDetailPage() {
         ) : (
           <p className="text-sm text-gray-500">
             Pro přidání odpovědi se{' '}
-            <Link href={`/prihlaseni?redirect=/diskuze/${id}`} className="font-medium" style={{ color: '#E84040' }}>
+            <Link href={`/prihlaseni?redirect=/diskuze/${id}`} className="font-medium" style={{ color: '#DA251D' }}>
               přihlaš
             </Link>.
           </p>

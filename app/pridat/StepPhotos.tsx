@@ -79,14 +79,14 @@ export default function StepPhotos({ data, update }: Props) {
             border-2 border-dashed rounded-xl p-8 text-center cursor-pointer
             transition-all duration-150
             ${dragOver
-              ? 'border-red-400 bg-red-50'
+              ? 'border-primary bg-primary-light'
               : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
             }
           `}
         >
           <div className="text-4xl mb-3">📸</div>
           <p className="text-sm font-medium text-gray-700">
-            Přetáhni fotky sem nebo <span style={{ color: '#E84040' }}>klikni pro výběr</span>
+            Přetáhni fotky sem nebo <span style={{ color: '#DA251D' }}>klikni pro výběr</span>
           </p>
           <p className="text-xs text-gray-400 mt-1">
             JPG, PNG, WEBP · max 10 MB na soubor · zbývá {MAX_PHOTOS - data.photoFiles.length} míst

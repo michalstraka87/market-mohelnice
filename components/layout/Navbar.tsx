@@ -51,7 +51,7 @@ export default function Navbar() {
 
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 flex-shrink-0">
-            <span className="text-xl font-bold" style={{ color: '#E84040' }}>Market</span>
+            <span className="text-xl font-bold" style={{ color: '#DA251D' }}>Market</span>
             <span className="text-xl font-light text-gray-600 hidden sm:inline">Mohelnice</span>
           </Link>
 
@@ -69,8 +69,7 @@ export default function Navbar() {
           <div className="hidden md:flex items-center gap-2">
             <Link
               href="/pridat"
-              className="flex items-center gap-1.5 text-sm font-medium text-white px-4 py-2 rounded-full transition-colors"
-              style={{ backgroundColor: '#E84040' }}
+              className="brand-fill flex items-center gap-1.5 text-sm font-medium text-white px-4 py-2 rounded-full transition-colors"
             >
               <span className="text-base">+</span>
               <span>Přidat inzerát</span>
@@ -79,7 +78,7 @@ export default function Navbar() {
             {user ? (
               <div className="flex items-center gap-2">
                 {isAdmin && (
-                  <Link href="/admin" className="text-sm font-medium px-3 py-2 rounded-full transition-colors" style={{ color: '#E84040' }}>
+                  <Link href="/admin" className="text-sm font-medium px-3 py-2 rounded-full transition-colors" style={{ color: '#DA251D' }}>
                     🛡️ Admin
                   </Link>
                 )}
@@ -89,8 +88,7 @@ export default function Navbar() {
                 <button
                   onClick={handleSignOut}
                   disabled={signingOut}
-                  className="text-sm font-medium text-white px-4 py-2 rounded-full transition-opacity hover:opacity-90 disabled:opacity-60"
-                  style={{ backgroundColor: '#E84040' }}
+                  className="brand-fill text-sm font-medium text-white px-4 py-2 rounded-full transition-colors disabled:opacity-60"
                 >
                   {signingOut ? 'Odhlašuji...' : 'Odhlásit'}
                 </button>
@@ -106,8 +104,7 @@ export default function Navbar() {
           <div className="flex md:hidden items-center gap-2">
             <Link
               href="/pridat"
-              className="flex items-center gap-1 text-sm font-medium text-white px-3 py-2 rounded-full"
-              style={{ backgroundColor: '#E84040' }}
+              className="brand-fill flex items-center gap-1 text-sm font-medium text-white px-3 py-2 rounded-full"
             >
               <span>+</span>
               <span className="hidden xs:inline">Přidat</span>
@@ -145,7 +142,7 @@ export default function Navbar() {
           {user ? (
             <>
               {isAdmin && (
-                <Link href="/admin" className="block px-3 py-2.5 rounded-xl text-sm font-medium hover:bg-red-50 transition-colors" style={{ color: '#E84040' }}>
+                <Link href="/admin" className="block px-3 py-2.5 rounded-xl text-sm font-medium hover:bg-red-50 transition-colors" style={{ color: '#DA251D' }}>
                   🛡️ Administrace
                 </Link>
               )}
@@ -155,8 +152,7 @@ export default function Navbar() {
               <button
                 onClick={handleSignOut}
                 disabled={signingOut}
-                className="w-full text-center px-3 py-2.5 rounded-xl text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60"
-                style={{ backgroundColor: '#E84040' }}
+                className="brand-fill w-full text-center px-3 py-2.5 rounded-xl text-sm font-medium text-white transition-colors disabled:opacity-60"
               >
                 {signingOut ? 'Odhlašuji...' : 'Odhlásit se'}
               </button>
@@ -166,7 +162,7 @@ export default function Navbar() {
               <Link href="/prihlaseni" className="block px-3 py-2.5 rounded-xl text-sm text-gray-700 hover:bg-gray-50 transition-colors">
                 Přihlásit se
               </Link>
-              <Link href="/registrace" className="block px-3 py-2.5 rounded-xl text-sm font-medium text-white text-center" style={{ backgroundColor: '#E84040' }}>
+              <Link href="/registrace" className="brand-fill block px-3 py-2.5 rounded-xl text-sm font-medium text-white text-center">
                 Zaregistrovat se
               </Link>
             </>

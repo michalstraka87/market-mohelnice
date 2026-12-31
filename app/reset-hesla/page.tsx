@@ -48,7 +48,7 @@ export default function ResetHeslaPage() {
     window.location.href = '/prihlaseni?reset=ok'
   }
 
-  const ringStyle = { '--tw-ring-color': '#E84040' } as React.CSSProperties
+  const ringStyle = { '--tw-ring-color': '#DA251D' } as React.CSSProperties
 
   return (
     <div className="min-h-[calc(100vh-120px)] flex items-center justify-center px-4">
@@ -60,7 +60,7 @@ export default function ResetHeslaPage() {
 
         <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-4 py-3">
+            <div className="bg-red-50 border border-red-200 text-primary-hover text-sm rounded-lg px-4 py-3">
               {error}
             </div>
           )}
@@ -99,8 +99,7 @@ export default function ResetHeslaPage() {
           <button
             type="submit"
             disabled={loading || !ready}
-            className="w-full text-white font-medium py-3 rounded-xl transition-opacity disabled:opacity-60"
-            style={{ backgroundColor: '#E84040' }}
+            className="brand-fill w-full text-white font-medium py-3 rounded-xl transition-colors disabled:opacity-60"
           >
             {loading ? 'Ukládám...' : 'Nastavit heslo'}
           </button>

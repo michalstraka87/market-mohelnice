@@ -64,7 +64,7 @@ export default function ReportButton({ targetType, targetId, redirectPath }: Pro
       <button
         type="button"
         onClick={() => setOpen(v => !v)}
-        className="text-xs text-gray-400 hover:text-red-500 transition-colors"
+        className="text-xs text-gray-400 hover:text-primary transition-colors"
       >
         Nahlásit
       </button>
@@ -93,8 +93,7 @@ export default function ReportButton({ targetType, targetId, redirectPath }: Pro
             <button
               type="submit"
               disabled={sending}
-              className="px-4 py-2 rounded-xl text-white text-sm font-medium disabled:opacity-50"
-              style={{ backgroundColor: '#E84040' }}
+              className="brand-fill px-4 py-2 rounded-xl text-white text-sm font-medium disabled:opacity-50"
             >
               {sending ? 'Odesílám…' : 'Odeslat'}
             </button>

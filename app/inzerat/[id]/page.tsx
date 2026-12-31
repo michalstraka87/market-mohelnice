@@ -84,7 +84,7 @@ export default async function ListingDetailPage({ params }: PageProps) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center">
         <p className="text-gray-500">Tento inzerát už není veřejně dostupný.</p>
-        <Link href="/" className="inline-block mt-4 text-sm font-medium" style={{ color: '#E84040' }}>
+        <Link href="/" className="inline-block mt-4 text-sm font-medium" style={{ color: '#DA251D' }}>
           ← Zpět na marketplace
         </Link>
       </div>

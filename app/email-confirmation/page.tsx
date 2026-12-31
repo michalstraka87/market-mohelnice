@@ -12,7 +12,7 @@ export default function EmailConfirmationPage() {
           {/* Kroky */}
           <div className="space-y-4">
             <div className="flex gap-3">
-              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-sm font-bold text-red-600">
+              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-sm font-bold text-primary">
                 1
               </div>
               <div>
@@ -24,7 +24,7 @@ export default function EmailConfirmationPage() {
             </div>
 
             <div className="flex gap-3">
-              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-sm font-bold text-red-600">
+              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-sm font-bold text-primary">
                 2
               </div>
               <div>
@@ -36,7 +36,7 @@ export default function EmailConfirmationPage() {
             </div>
 
             <div className="flex gap-3">
-              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-sm font-bold text-red-600">
+              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-sm font-bold text-primary">
                 3
               </div>
               <div>
@@ -72,8 +72,7 @@ export default function EmailConfirmationPage() {
             href="https://mail.google.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full text-center text-white font-medium py-3 rounded-xl transition-opacity hover:opacity-90"
-            style={{ backgroundColor: '#E84040' }}
+            className="brand-fill w-full text-center text-white font-medium py-3 rounded-xl transition-colors"
           >
             📬 Otevřít Gmail
           </a>
@@ -83,7 +82,7 @@ export default function EmailConfirmationPage() {
         <div className="mt-6 text-center">
           <p className="text-sm text-gray-500">
             Email ti nepřišel?{' '}
-            <a href="/registrace" className="font-medium" style={{ color: '#E84040' }}>
+            <a href="/registrace" className="font-medium" style={{ color: '#DA251D' }}>
               Zkus registraci znovu
             </a>
           </p>
