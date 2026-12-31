@@ -6,6 +6,8 @@ export const metadata: Metadata = {
 }
 
 const KONTAKT_EMAIL = 'michal.straka.87@gmail.com'
+const KONTAKT_TELEFON = '732 347 681'
+const KONTAKT_TELEFON_HREF = 'tel:+420732347681'
 
 export default function PodminkyPage() {
   return (
@@ -19,10 +21,12 @@ export default function PodminkyPage() {
 
         <h2 className="text-lg font-semibold text-gray-900 pt-2">Provozovatel</h2>
         <p>
-          Provozovatel: Michal Straka, soukromá osoba (nejde o web města Mohelnice).<br />
-          Adresa: Západní 1434/16, 789 85 Mohelnice<br />
+          Provozovatel a správce: Ing. Michal Straka, Západní 1434/16, 789 85 Mohelnice.<br />
+          Provozovatel je fyzická osoba, nepodnikatel. Nejde o web města Mohelnice.<br />
           Kontakt:{' '}
-          <a href={`mailto:${KONTAKT_EMAIL}`} className="text-primary underline">{KONTAKT_EMAIL}</a>
+          <a href={`mailto:${KONTAKT_EMAIL}`} className="text-primary underline">{KONTAKT_EMAIL}</a><br />
+          Telefon:{' '}
+          <a href={KONTAKT_TELEFON_HREF} className="text-primary underline">{KONTAKT_TELEFON}</a>
         </p>
 
         <h2 className="text-lg font-semibold text-gray-900 pt-2">Účet a obsah</h2>

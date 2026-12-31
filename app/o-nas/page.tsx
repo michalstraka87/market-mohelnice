@@ -9,6 +9,8 @@ export const metadata: Metadata = {
 }
 
 const KONTAKT_EMAIL = 'michal.straka.87@gmail.com'
+const KONTAKT_TELEFON = '732 347 681'
+const KONTAKT_TELEFON_HREF = 'tel:+420732347681'
 
 const HODNOTY = [
   {
@@ -117,7 +119,7 @@ export default function ONasPage() {
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8 mb-8">
         <h2 className="text-xl font-bold text-gray-900 mb-4">Kdo za tím stojí</h2>
         <p className="text-gray-600 text-sm leading-relaxed">
-          Market Mohelnice je soukromý komunitní projekt, který provozuje Michal Straka z Mohelnice. Nejde o web města ani o komerční službu. Nic na něm nevyděláváme a provoz platíme z vlastního. Jde jen o to, aby věci zůstaly v Mohelnici a sloužily dál.
+          Market Mohelnice je soukromý komunitní projekt, který provozuje Ing. Michal Straka z Mohelnice. Nejde o web města ani o komerční službu. Nic na něm nevyděláváme a provoz platíme z vlastního. Jde jen o to, aby věci zůstaly v Mohelnici a sloužily dál.
         </p>
       </div>
 
@@ -216,7 +218,12 @@ export default function ONasPage() {
           <p>
             Máš dotaz, nápad na vylepšení nebo něco nefunguje? Napiš na{' '}
             <a href={`mailto:${KONTAKT_EMAIL}`} className="text-primary underline">{KONTAKT_EMAIL}</a>
+            {' '}nebo zavolej na{' '}
+            <a href={KONTAKT_TELEFON_HREF} className="text-primary underline">{KONTAKT_TELEFON}</a>
             . Odpovídáme, jakmile to jde, obvykle do pár dní.
+          </p>
+          <p>
+            Provozovatel a správce: Ing. Michal Straka, Západní 1434/16, 789 85 Mohelnice.
           </p>
         </div>
       </div>

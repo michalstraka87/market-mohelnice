@@ -6,6 +6,8 @@ export const metadata: Metadata = {
 }
 
 const KONTAKT_EMAIL = 'michal.straka.87@gmail.com'
+const KONTAKT_TELEFON = '732 347 681'
+const KONTAKT_TELEFON_HREF = 'tel:+420732347681'
 
 export default function OchranaUdajuPage() {
   return (
@@ -19,8 +21,12 @@ export default function OchranaUdajuPage() {
 
         <h2 className="text-lg font-semibold text-gray-900 pt-2">Správce údajů</h2>
         <p>
-          Správce: Michal Straka, Západní 1434/16, 789 85 Mohelnice. Kontakt:{' '}
-          <a href={`mailto:${KONTAKT_EMAIL}`} className="text-primary underline">{KONTAKT_EMAIL}</a>
+          Provozovatel a správce: Ing. Michal Straka, Západní 1434/16, 789 85 Mohelnice.<br />
+          Správce je fyzická osoba, nepodnikatel.<br />
+          Kontakt:{' '}
+          <a href={`mailto:${KONTAKT_EMAIL}`} className="text-primary underline">{KONTAKT_EMAIL}</a><br />
+          Telefon:{' '}
+          <a href={KONTAKT_TELEFON_HREF} className="text-primary underline">{KONTAKT_TELEFON}</a>
         </p>
 
         <h2 className="text-lg font-semibold text-gray-900 pt-2">Jaké údaje zpracováváme</h2>
