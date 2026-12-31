@@ -56,4 +56,4 @@ export const PRICE_TYPE_LABELS: Record<string, string> = {
   negotiable: 'Dohodou',
 }
 
-export const PRIMARY_COLOR = '#E84040'
+export const PRIMARY_COLOR = '#DA251D'

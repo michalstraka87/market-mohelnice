@@ -4,7 +4,7 @@ import { PRIMARY_COLOR } from '@/lib/constants'
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Market Mohelnice',
-    short_name: 'Market',
+    short_name: 'Market Mohelnice',
     description: 'Komunitní marketplace pro Mohelnici a okolí. Nabídni nebo najdi věci, služby a zboží od sousedů.',
     start_url: '/',
     scope: '/',
