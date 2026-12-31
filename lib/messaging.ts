@@ -89,32 +89,62 @@ export async function openOrCreateConversation(
   throw inserted.error ?? new Error('CONVERSATION_CREATE_FAILED')
 }
 
-export async function countUnreadMessages(
+export type UnreadMessageSummary = {
+  count: number
+  latestConversationId: string | null
+}
+
+const EMPTY_UNREAD_SUMMARY: UnreadMessageSummary = {
+  count: 0,
+  latestConversationId: null,
+}
+
+export async function getUnreadMessageSummary(
   supabase: SupabaseClient,
   userId: string,
-): Promise<number> {
+): Promise<UnreadMessageSummary> {
   const { data: conversations, error: convError } = await supabase
     .from('conversations')
     .select('id')
     .or(`buyer_id.eq.${userId},seller_id.eq.${userId}`)
 
-  if (convError) {
-    if (isMissingRelationError(convError)) return 0
-    return 0
-  }
+  if (convError) return EMPTY_UNREAD_SUMMARY
 
   const ids = (conversations ?? []).map(row => row.id)
-  if (ids.length === 0) return 0
+  if (ids.length === 0) return EMPTY_UNREAD_SUMMARY
 
-  const { count, error } = await supabase
-    .from('messages')
-    .select('id', { count: 'exact', head: true })
-    .in('conversation_id', ids)
-    .neq('sender_id', userId)
-    .is('read_at', null)
+  const [{ count, error: countError }, latest] = await Promise.all([
+    supabase
+      .from('messages')
+      .select('id', { count: 'exact', head: true })
+      .in('conversation_id', ids)
+      .neq('sender_id', userId)
+      .is('read_at', null),
+    supabase
+      .from('messages')
+      .select('conversation_id')
+      .in('conversation_id', ids)
+      .neq('sender_id', userId)
+      .is('read_at', null)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+  ])
 
-  if (error) return 0
-  return count ?? 0
+  if (countError) return EMPTY_UNREAD_SUMMARY
+
+  return {
+    count: count ?? 0,
+    latestConversationId: latest.data?.conversation_id ?? null,
+  }
+}
+
+export async function countUnreadMessages(
+  supabase: SupabaseClient,
+  userId: string,
+): Promise<number> {
+  const summary = await getUnreadMessageSummary(supabase, userId)
+  return summary.count
 }
 
 export function listingShowPhone(value: boolean | null | undefined): boolean {

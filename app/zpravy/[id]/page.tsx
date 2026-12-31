@@ -12,6 +12,7 @@ import {
   MESSAGE_POLL_MS,
   requestMessageNotification,
 } from '@/lib/messaging'
+import { notifyUnreadMessagesChanged } from '@/lib/unread-notices'
 
 type MessageRow = {
   id: string
@@ -64,6 +65,7 @@ export default function ZpravaThreadPage() {
 
   const markRead = useCallback(async () => {
     await supabase.rpc('mark_conversation_read', { p_conversation_id: conversationId })
+    notifyUnreadMessagesChanged()
   }, [conversationId, supabase])
 
   const loadMessages = useCallback(async () => {
