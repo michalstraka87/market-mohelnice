@@ -69,7 +69,7 @@ export default function ContactButton({ listingTitle, listingId }: ContactButton
           disabled={loading}
           className="brand-fill w-full text-white font-medium py-3 px-4 rounded-xl transition-colors text-center disabled:opacity-60"
         >
-          {loading ? 'Načítám…' : '📞 Mám zájem — zobrazit telefon'}
+          {loading ? 'Načítám…' : '📞 Mám zájem: zobrazit telefon'}
         </button>
       ) : (
         <div className="text-center">

@@ -43,7 +43,7 @@ export default function PrihlaseniPage() {
       }
 
       if (!data.session) {
-        setError('Přihlášení selhalo — zkus to znovu.')
+        setError('Přihlášení selhalo. Zkus to znovu.')
         return
       }
 

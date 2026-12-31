@@ -11,12 +11,15 @@ import { PRIMARY_COLOR, SITE_URL } from '@/lib/constants'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: 'Market Mohelnice — Místní market Mohelnice a okolí',
+  title: {
+    default: 'Market Mohelnice',
+    template: '%s | Market Mohelnice',
+  },
   description: 'Komunitní marketplace pro Mohelnici a okolí. Nabídni nebo najdi věci, služby a zboží od sousedů.',
   keywords: 'mohelnice, bazar, marketplace, prodej, koupě, výměna',
   applicationName: 'Market Mohelnice',
   openGraph: {
-    title: 'Market Mohelnice — Místní market Mohelnice a okolí',
+    title: 'Market Mohelnice',
     description: 'Komunitní marketplace pro Mohelnici a okolí. Nabídni nebo najdi věci, služby a zboží od sousedů.',
     siteName: 'Market Mohelnice',
     locale: 'cs_CZ',
@@ -63,7 +66,7 @@ export default function RootLayout({
                 <a href="/podminky" className="hover:text-gray-700 transition-colors">Podmínky</a>
                 <a href="/ochrana-udaju" className="hover:text-gray-700 transition-colors">Ochrana údajů</a>
               </div>
-              <p>© 2026 Market Mohelnice — <a href="/o-nas" className="hover:text-gray-700 transition-colors">Komunitní</a> bazar pro Mohelnici a okolí</p>
+              <p>© 2026 Market Mohelnice. <a href="/o-nas" className="hover:text-gray-700 transition-colors">Komunitní</a> bazar pro Mohelnici a okolí</p>
               <p className="text-xs text-gray-400">
                 Používáme jen nezbytné cookies pro přihlášení. Podrobnosti jsou v{' '}
                 <a href="/ochrana-udaju" className="underline hover:text-gray-600">zásadách ochrany údajů</a>.

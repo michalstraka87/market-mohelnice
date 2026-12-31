@@ -25,7 +25,7 @@ export default function PhotoGallery({ photos, title }: PhotoGalleryProps) {
       <div className="relative aspect-[4/3] bg-gray-100 rounded-xl overflow-hidden">
         <Image
           src={photos[activeIndex]}
-          alt={`${title} — foto ${activeIndex + 1}`}
+          alt={`${title}, foto ${activeIndex + 1}`}
           fill
           sizes="(max-width: 1024px) 100vw, 66vw"
           className="object-contain"

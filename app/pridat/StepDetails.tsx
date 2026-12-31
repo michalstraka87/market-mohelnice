@@ -31,7 +31,7 @@ export default function StepDetails({ data, update }: Props) {
           onChange={e => update({ title: e.target.value })}
           required
           maxLength={100}
-          placeholder="Např. Dámské kolo Trek 26&quot; — výborný stav"
+          placeholder="Např. Dámské kolo Trek 26&quot;, výborný stav"
           className={inputClass}
           style={ringStyle}
         />
