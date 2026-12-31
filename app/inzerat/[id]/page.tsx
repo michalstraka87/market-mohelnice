@@ -93,6 +93,8 @@ export default async function ListingDetailPage({ params }: PageProps) {
 
   const price = formatPrice(l)
   const seller = l.users
+  const placeName = l.transfer_location || l.users?.city || 'Mohelnice'
+  const hasMap = Boolean(l.location_lat && l.location_lng)
 
   const createdDate = new Date(l.created_at).toLocaleDateString('cs-CZ', {
     day: 'numeric',
@@ -137,22 +139,12 @@ export default async function ListingDetailPage({ params }: PageProps) {
 
             <p className={`text-3xl font-bold mb-4 ${price.color}`}>{price.label}</p>
 
-            <div className="flex items-center gap-4 text-sm text-gray-400 border-t pt-3">
-              <span>📅 {createdDate}</span>
-              <span>📍 {l.transfer_location || l.users?.city || 'Mohelnice'}</span>
-              <span className="bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">
+            <div className="flex items-center justify-between gap-3 text-sm text-gray-400 border-t pt-3">
+              <span className="min-w-0">📅 {createdDate}</span>
+              <span className="shrink-0 whitespace-nowrap bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">
                 {categoryLabel(l.category)}
               </span>
             </div>
-
-            {/* Poznámka o místu předání */}
-            {l.transfer_location && (
-              <div className="mt-3 pt-3 border-t border-gray-100">
-                <p className="text-xs text-gray-500">
-                  <strong>Místo předání:</strong> {l.transfer_location}
-                </p>
-              </div>
-            )}
           </div>
 
           {/* Popis */}
@@ -163,19 +155,21 @@ export default async function ListingDetailPage({ params }: PageProps) {
             </p>
           </div>
 
-          {/* Místo předání — mapa */}
-          {l.location_lat && l.location_lng && (
-            <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
-              <h2 className="font-semibold text-gray-900 mb-3">
-                📍 Místo předání
-              </h2>
+          {/* Místo předání */}
+          <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+            <h2 className={`font-semibold text-gray-900 ${hasMap ? 'mb-3' : ''}`}>
+              📍 Místo předání
+            </h2>
+            {hasMap ? (
               <ListingMap
                 lat={Number(l.location_lat)}
                 lng={Number(l.location_lng)}
-                name={l.transfer_location || l.users?.city || 'Místo předání'}
+                name={placeName}
               />
-            </div>
-          )}
+            ) : (
+              <p className="text-sm text-gray-500 mt-1">{placeName}</p>
+            )}
+          </div>
         </div>
 
         {/* Pravý sloupec: prodávající + kontakt */}
