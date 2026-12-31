@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import { useCallback, useRef, useState } from 'react'
 import type { WizardData } from './page'
-import CameraCapture from './CameraCapture'
+import CameraCapture, { useMobilePhotoDevice } from './CameraCapture'
 import {
   isAllowedImage,
   LISTING_PHOTO_MAX_BYTES,
@@ -18,6 +18,7 @@ interface Props {
 export default function StepPhotos({ data, update }: Props) {
   const [dragOver, setDragOver] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  const isMobile = useMobilePhotoDevice()
 
   const MAX_PHOTOS = LISTING_PHOTO_MAX_COUNT
 
@@ -66,7 +67,10 @@ export default function StepPhotos({ data, update }: Props) {
     <div>
       <h2 className="text-lg font-semibold text-gray-900 mb-1">Fotografie</h2>
       <p className="text-sm text-gray-400 mb-5">
-        Přidej až {MAX_PHOTOS} fotek. Přetáhni soubory, klikni pro výběr, nebo vyfoť přímo.
+        Přidej až {MAX_PHOTOS} fotek.{' '}
+        {isMobile
+          ? 'Vyber z galerie nebo vyfoť přímo.'
+          : 'Přetáhni soubory nebo klikni pro výběr.'}
       </p>
 
       {/* Drop zóna */}
