@@ -26,6 +26,22 @@ type ThreadMeta = {
   otherName: string
 }
 
+function isOptimisticId(id: string): boolean {
+  return id.startsWith('optimistic:')
+}
+
+function mergeServerMessages(server: MessageRow[], previous: MessageRow[]): MessageRow[] {
+  const pending = previous.filter(message => {
+    if (!isOptimisticId(message.id)) return false
+    return !server.some(row =>
+      row.sender_id === message.sender_id &&
+      row.body === message.body &&
+      Math.abs(new Date(row.created_at).getTime() - new Date(message.created_at).getTime()) < 30_000
+    )
+  })
+  return [...server, ...pending]
+}
+
 export default function ZpravaThreadPage() {
   const params = useParams<{ id: string }>()
   const conversationId = params.id
@@ -33,6 +49,7 @@ export default function ZpravaThreadPage() {
   const router = useRouter()
   const { showToast } = useToast()
   const bottomRef = useRef<HTMLDivElement>(null)
+  const loadSeq = useRef(0)
 
   const [userId, setUserId] = useState<string | null>(null)
   const [meta, setMeta] = useState<ThreadMeta | null>(null)
@@ -48,7 +65,23 @@ export default function ZpravaThreadPage() {
     await supabase.rpc('mark_conversation_read', { p_conversation_id: conversationId })
   }, [conversationId, supabase])
 
-  const loadThread = useCallback(async (opts?: { silent?: boolean }) => {
+  const loadMessages = useCallback(async () => {
+    const seq = ++loadSeq.current
+    const { data, error } = await supabase
+      .from('messages')
+      .select('id, sender_id, body, created_at, read_at')
+      .eq('conversation_id', conversationId)
+      .order('created_at', { ascending: true })
+
+    if (seq !== loadSeq.current) return
+    if (error) return
+
+    setMessages(prev => mergeServerMessages((data ?? []) as MessageRow[], prev))
+    void markRead()
+  }, [conversationId, markRead, supabase])
+
+  const loadThread = useCallback(async () => {
+    const seq = ++loadSeq.current
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) {
       window.location.href = `/prihlaseni?redirect=/zpravy/${conversationId}`
@@ -95,6 +128,8 @@ export default function ZpravaThreadPage() {
         .order('created_at', { ascending: true }),
     ])
 
+    if (seq !== loadSeq.current) return
+
     if (messagesRes.error && isMissingRelationError(messagesRes.error)) {
       setUnavailable(true)
       setLoading(false)
@@ -110,17 +145,16 @@ export default function ZpravaThreadPage() {
     setMissing(false)
     setUnavailable(false)
     setLoading(false)
-    await markRead()
-    if (!opts?.silent) {
-      queueMicrotask(() => bottomRef.current?.scrollIntoView({ behavior: 'smooth' }))
-    }
+    void markRead()
   }, [conversationId, markRead, supabase])
 
   useEffect(() => {
     loadThread()
-    const timer = window.setInterval(() => loadThread({ silent: true }), MESSAGE_POLL_MS)
+    const timer = window.setInterval(() => {
+      void loadMessages()
+    }, MESSAGE_POLL_MS)
     return () => window.clearInterval(timer)
-  }, [loadThread])
+  }, [loadThread, loadMessages])
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'auto' })
@@ -135,21 +169,45 @@ export default function ZpravaThreadPage() {
       return
     }
 
-    setSending(true)
-    const { error } = await supabase.from('messages').insert({
-      conversation_id: conversationId,
+    const optimisticId = `optimistic:${crypto.randomUUID()}`
+    const optimistic: MessageRow = {
+      id: optimisticId,
       sender_id: userId,
       body: text,
-    })
+      created_at: new Date().toISOString(),
+      read_at: null,
+    }
+
+    setSending(true)
+    setBody('')
+    loadSeq.current += 1
+    setMessages(prev => [...prev, optimistic])
+
+    const { data, error } = await supabase
+      .from('messages')
+      .insert({
+        conversation_id: conversationId,
+        sender_id: userId,
+        body: text,
+      })
+      .select('id, sender_id, body, created_at, read_at')
+      .single()
+
     setSending(false)
 
     if (error) {
+      setMessages(prev => prev.filter(message => message.id !== optimisticId))
+      setBody(text)
       showToast(mapMessagingError(error), 'error')
       return
     }
 
-    setBody('')
-    await loadThread()
+    if (data) {
+      setMessages(prev => prev.map(message => message.id === optimisticId ? data as MessageRow : message))
+      return
+    }
+
+    void loadMessages()
   }
 
   if (loading) {

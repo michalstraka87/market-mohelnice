@@ -13,6 +13,7 @@ interface ContactButtonProps {
   sellerId: string
   isOwner: boolean
   showPhone?: boolean | null
+  hasVisiblePhone?: boolean | null
 }
 
 export default function ContactButton({
@@ -21,16 +22,18 @@ export default function ContactButton({
   sellerId,
   isOwner,
   showPhone,
+  hasVisiblePhone,
 }: ContactButtonProps) {
   const [revealed, setRevealed] = useState(false)
   const [phone, setPhone] = useState<string | null>(null)
   const [loadingPhone, setLoadingPhone] = useState(false)
   const [openingChat, setOpeningChat] = useState(false)
-  const [missingPhone, setMissingPhone] = useState(false)
   const router = useRouter()
   const supabase = createClient()
   const { showToast } = useToast()
   const phoneAllowed = listingShowPhone(showPhone)
+  // null = RPC missing, keep the previous click-to-check behaviour.
+  const phoneButtonVisible = phoneAllowed && hasVisiblePhone !== false
 
   if (isOwner) return null
 
@@ -71,8 +74,6 @@ export default function ContactButton({
 
       const sellerPhone = await readUserPhone(supabase, sellerId)
       if (!sellerPhone) {
-        setMissingPhone(true)
-        setRevealed(true)
         return
       }
 
@@ -94,7 +95,7 @@ export default function ContactButton({
         {openingChat ? 'Otevírám zprávy…' : 'Napsat zprávu'}
       </button>
 
-      {phoneAllowed && !revealed && (
+      {phoneButtonVisible && !revealed && (
         <button
           type="button"
           onClick={handleReveal}
@@ -105,13 +106,7 @@ export default function ContactButton({
         </button>
       )}
 
-      {phoneAllowed && revealed && missingPhone && (
-        <p className="text-gray-500 text-sm text-center">
-          Prodávající neuvedl telefonní číslo. Napiš mu prosím zprávu.
-        </p>
-      )}
-
-      {phoneAllowed && revealed && phone && (
+      {phoneButtonVisible && revealed && phone && (
         <div className="text-center pt-1">
           <p className="text-sm text-gray-500 mb-2">Telefon prodávajícího:</p>
           <a
@@ -125,12 +120,6 @@ export default function ContactButton({
             Při kontaktu uveďte: „{listingTitle}"
           </p>
         </div>
-      )}
-
-      {!phoneAllowed && (
-        <p className="text-xs text-gray-400 text-center">
-          Prodávající telefon nezobrazuje. Napiš mu prosím zprávu.
-        </p>
       )}
     </div>
   )

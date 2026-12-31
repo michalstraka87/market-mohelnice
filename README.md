@@ -32,6 +32,7 @@ Existující produkční databáze, v tomto pořadí:
 3. `supabase/preferred-location.sql`
 4. `supabase/image-webp-storage.sql`
 5. `supabase/messaging.sql`
+6. `supabase/messaging-phone-flag.sql`
 
 Bez těchto skriptů může aplikace běžet v omezeném režimu (například bez hlášení nebo blokace).
 
