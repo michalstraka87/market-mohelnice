@@ -29,7 +29,7 @@ const HODNOTY = [
   {
     icon: '🔒',
     title: 'Bezpečné předání',
-    text: 'Doporučujeme setkání na veřejných místech — náměstí, autobusové nádraží, místní obchod. Nikdy neposílej peníze předem a neklikej na odkazy, které ti pošle „kupující“ – třeba na kurýra, platební bránu nebo „převzetí peněz“. Nikomu nesděluj údaje z karty, kódy z SMS ani přihlašovací údaje do banky. Kdo chce platit přes odkaz místo osobního předání, skoro jistě podvádí. Takové jednání nám prosím nahlas.',
+    text: 'Doporučujeme setkání na veřejných místech: náměstí, autobusové nádraží, místní obchod. Nikdy neposílej peníze předem a neklikej na odkazy, které ti pošle „kupující“, třeba na kurýra, platební bránu nebo „převzetí peněz“. Nikomu nesděluj údaje z karty, kódy z SMS ani přihlašovací údaje do banky. Kdo chce platit přes odkaz místo osobního předání, skoro jistě podvádí. Takové jednání nám prosím nahlas.',
   },
   {
     icon: '🌱',
