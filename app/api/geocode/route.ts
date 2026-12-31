@@ -3,27 +3,26 @@ import {
   isInsideMohelniceViewbox,
   MOHELNICE_VIEWBOX_PARAM,
 } from '@/lib/mohelnice'
+import {
+  formatPlaceLabel,
+  type NominatimAddress,
+  type NominatimPlace,
+} from '@/lib/place-label'
 
 const MAX_QUERY_LENGTH = 200
 const RESULT_LIMIT = 6
+const NOMINATIM_LIMIT = 12
 const NOMINATIM_HEADERS = {
   'Accept-Language': 'cs',
   'User-Agent': 'MarketMohelnice/1.0 (community marketplace)',
 }
 
-type NominatimAddress = {
-  city?: string
-  town?: string
-  village?: string
-  municipality?: string
-}
-
-type NominatimResult = {
+type NominatimResult = NominatimPlace & {
   place_id?: number
-  display_name?: string
   lat?: string
   lon?: string
   address?: NominatimAddress
+  label?: string
 }
 
 function mentionsMohelnice(query: string): boolean {
@@ -46,24 +45,15 @@ function inRegion(result: NominatimResult): boolean {
   return isInsideMohelniceViewbox(Number(result.lat), Number(result.lon))
 }
 
-function placeName(result: NominatimResult): string {
-  return (result.display_name ?? '').split(',')[0]?.trim().toLowerCase() ?? ''
-}
-
-function dedupeKeys(result: NominatimResult): string[] {
-  const lat = Number(result.lat).toFixed(3)
-  const lon = Number(result.lon).toFixed(3)
-  const name = placeName(result)
-  const keys = [`geo:${name}|${lat}|${lon}`]
-  if (result.place_id != null) keys.push(`id:${result.place_id}`)
-  return keys
+function withLabel(result: NominatimResult): NominatimResult {
+  return { ...result, label: formatPlaceLabel(result) }
 }
 
 async function nominatimSearch(query: string): Promise<NominatimResult[]> {
   const url =
     `https://nominatim.openstreetmap.org/search` +
     `?q=${encodeURIComponent(query)}` +
-    `&format=json&limit=${RESULT_LIMIT}&countrycodes=cz` +
+    `&format=json&limit=${NOMINATIM_LIMIT}&countrycodes=cz` +
     `&viewbox=${MOHELNICE_VIEWBOX_PARAM}&bounded=1&addressdetails=1`
 
   const res = await fetch(url, {
@@ -83,10 +73,13 @@ function mergeResults(primary: NominatimResult[], secondary: NominatimResult[]):
 
   for (const result of [...primary, ...secondary]) {
     if (!result.display_name || !inRegion(result)) continue
-    const keys = dedupeKeys(result)
-    if (keys.some(key => seen.has(key))) continue
-    keys.forEach(key => seen.add(key))
-    merged.push(result)
+    const labeled = withLabel(result)
+    const label = labeled.label?.trim() ?? ''
+    if (!label) continue
+    const key = label.toLocaleLowerCase('cs')
+    if (seen.has(key)) continue
+    seen.add(key)
+    merged.push(labeled)
   }
 
   merged.sort((a, b) => Number(isMohelnicePlace(b)) - Number(isMohelnicePlace(a)))
