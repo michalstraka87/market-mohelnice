@@ -12,7 +12,7 @@ import { applyPriceFilter, hasActiveListingFilters, parsePriceFilter } from '@/l
 import Link from 'next/link'
 
 export const metadata: Metadata = {
-  title: 'Market Mohelnice, Místní market Mohelnice a okolí',
+  title: { absolute: 'Market Mohelnice' },
   description: 'Komunitní marketplace pro Mohelnici a okolí. Nabídni nebo najdi věci, služby a zboží od sousedů.',
 }
 
