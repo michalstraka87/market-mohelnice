@@ -11,10 +11,7 @@ import { PRIMARY_COLOR, SITE_URL } from '@/lib/constants'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: {
-    default: 'Market Mohelnice',
-    template: '%s | Market Mohelnice',
-  },
+  title: 'Market Mohelnice',
   description: 'Komunitní marketplace pro Mohelnici a okolí. Nabídni nebo najdi věci, služby a zboží od sousedů.',
   keywords: 'mohelnice, bazar, marketplace, prodej, koupě, výměna',
   applicationName: 'Market Mohelnice',
