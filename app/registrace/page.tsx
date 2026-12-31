@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { mapAuthError } from '@/lib/auth-errors'
+import RegistrationInstallPromo from '@/components/pwa/RegistrationInstallPromo'
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://marketmohelnice.cz'
 
@@ -41,7 +42,7 @@ export default function RegistracePage() {
         password,
         options: {
           // Po potvrzení emailu Supabase přesměruje sem
-          emailRedirectTo: `${SITE_URL}/auth/callback`,
+          emailRedirectTo: `${SITE_URL}/auth/callback?next=${encodeURIComponent('/?welcome=1')}`,
           data: {
             full_name: fullName.trim(),
             city:      city.trim(),
@@ -70,7 +71,7 @@ export default function RegistracePage() {
   if (done) {
     return (
       <div className="min-h-[calc(100vh-120px)] flex items-center justify-center px-4">
-        <div className="w-full max-w-sm text-center">
+        <div className="w-full max-w-md text-center">
           <div className="text-5xl mb-4">📧</div>
           <h1 className="text-2xl font-bold text-gray-900 mb-2">Zkontroluj e-mail</h1>
           <p className="text-gray-500 text-sm leading-relaxed">
@@ -80,6 +81,7 @@ export default function RegistracePage() {
           <p className="text-gray-400 text-xs mt-4">
             Pokud email nevidíš, zkontroluj složku Spam.
           </p>
+          <RegistrationInstallPromo />
           <Link
             href="/prihlaseni"
             className="inline-block mt-6 text-sm font-medium"

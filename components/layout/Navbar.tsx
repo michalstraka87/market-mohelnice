@@ -136,6 +136,9 @@ export default function Navbar() {
           <Link href="/diskuze" className="block px-3 py-2.5 rounded-xl text-sm text-gray-700 hover:bg-gray-50 transition-colors">
             💬 Diskuze
           </Link>
+          <Link href="/aplikace" className="block px-3 py-2.5 rounded-xl text-sm text-gray-700 hover:bg-gray-50 transition-colors">
+            📱 Aplikace do mobilu
+          </Link>
 
           <div className="border-t border-gray-100 my-2" />
 

@@ -5,6 +5,8 @@ import './globals.css'
 import { ToastProvider } from '@/components/ui/ToastProvider'
 import Navbar from '@/components/layout/Navbar'
 import IosInstallHint from '@/components/pwa/IosInstallHint'
+import InstallPromptCapture from '@/components/pwa/InstallPromptCapture'
+import InstallPromoBanner from '@/components/pwa/InstallPromoBanner'
 import { PRIMARY_COLOR } from '@/lib/constants'
 
 export const metadata: Metadata = {
@@ -37,7 +39,9 @@ export default function RootLayout({
     <html lang="cs" className="h-full antialiased">
       <body className="min-h-full flex flex-col bg-gray-50">
         <ToastProvider>
+          <InstallPromptCapture />
           <Navbar />
+          <InstallPromoBanner />
           <main className="flex-1">
             {children}
           </main>
@@ -47,6 +51,7 @@ export default function RootLayout({
               <div className="flex justify-center gap-4 flex-wrap">
                 <a href="/" className="hover:text-gray-700 transition-colors">Marketplace</a>
                 <a href="/o-nas" className="hover:text-gray-700 transition-colors">O nás</a>
+                <a href="/aplikace" className="hover:text-gray-700 transition-colors">📱 Aplikace do mobilu</a>
                 <a href="/podminky" className="hover:text-gray-700 transition-colors">Podmínky</a>
                 <a href="/ochrana-udaju" className="hover:text-gray-700 transition-colors">Ochrana údajů</a>
               </div>
