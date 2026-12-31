@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { useToast } from '@/components/ui/ToastProvider'
@@ -9,6 +9,8 @@ import StepDetails from './StepDetails'
 import StepPrice from './StepPrice'
 import type { PriceType } from '@/lib/supabase/types'
 import { isAllowedImage, LISTING_PHOTO_MAX_BYTES, safeImageExtension } from '@/lib/uploads'
+import { loadPreferredLocation, savePreferredLocation } from '@/lib/preferred-location'
+import { MOHELNICE } from '@/lib/mohelnice'
 
 export interface WizardData {
   // Krok 1
@@ -25,6 +27,7 @@ export interface WizardData {
   transferLocation: string  // Město/místo
   locationLat: number  // GPS
   locationLng: number  // GPS
+  saveAsDefault: boolean
 }
 
 const INITIAL_DATA: WizardData = {
@@ -37,8 +40,9 @@ const INITIAL_DATA: WizardData = {
   priceAmount: '',
   priceText: '',
   transferLocation: '',
-  locationLat: 49.7748,
-  locationLng: 16.9198,
+  locationLat: MOHELNICE.lat,
+  locationLng: MOHELNICE.lng,
+  saveAsDefault: false,
 }
 
 const STEPS = ['Fotografie', 'Popis', 'Cena']
@@ -47,12 +51,44 @@ export default function PridatPage() {
   const [step, setStep]       = useState(0)
   const [data, setData]       = useState<WizardData>(INITIAL_DATA)
   const [loading, setLoading] = useState(false)
+  const [locationPrefillReady, setLocationPrefillReady] = useState(false)
   const router  = useRouter()
   const { showToast } = useToast()
   const supabase = createClient()
 
   const update = (partial: Partial<WizardData>) =>
     setData(prev => ({ ...prev, ...partial }))
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function prefillPreferredLocation() {
+      try {
+        const { data: { user } } = await supabase.auth.getUser()
+        if (!user || cancelled) return
+
+        const preferred = await loadPreferredLocation(supabase, user.id)
+        if (cancelled) return
+
+        setData(prev => {
+          if (prev.transferLocation) return prev
+          return {
+            ...prev,
+            transferLocation: preferred.name,
+            locationLat: preferred.lat,
+            locationLng: preferred.lng,
+          }
+        })
+      } catch {
+        // Výchozí Mohelnice zůstane, pokud profil nebo sloupce ještě nejsou k dispozici.
+      } finally {
+        if (!cancelled) setLocationPrefillReady(true)
+      }
+    }
+
+    prefillPreferredLocation()
+    return () => { cancelled = true }
+  }, [supabase])
 
   const handleSubmit = async () => {
     setLoading(true)
@@ -148,6 +184,14 @@ export default function PridatPage() {
 
       if (error) throw error
 
+      if (data.saveAsDefault && data.transferLocation) {
+        await savePreferredLocation(supabase, user.id, {
+          name: data.transferLocation,
+          lat: data.locationLat,
+          lng: data.locationLng,
+        })
+      }
+
       showToast('Inzerát byl úspěšně přidán! 🎉', 'success')
       router.push(`/inzerat/${listing!.id}`)
 
@@ -195,7 +239,11 @@ export default function PridatPage() {
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
         {step === 0 && <StepPhotos data={data} update={update} />}
         {step === 1 && <StepDetails data={data} update={update} />}
-        {step === 2 && <StepPrice data={data} update={update} />}
+        {step === 2 && (
+          locationPrefillReady
+            ? <StepPrice data={data} update={update} />
+            : <p className="text-sm text-gray-400">Načítám výchozí místo předání…</p>
+        )}
       </div>
 
       {/* Navigace */}

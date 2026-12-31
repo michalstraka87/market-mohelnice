@@ -148,6 +148,15 @@ export default function StepPrice({ data, update }: Props) {
             update({ locationLat: lat, locationLng: lng, transferLocation: name })
           }
         />
+        <label className="mt-3 flex items-start gap-2 text-sm text-gray-600">
+          <input
+            type="checkbox"
+            checked={data.saveAsDefault}
+            onChange={e => update({ saveAsDefault: e.target.checked })}
+            className="mt-0.5"
+          />
+          <span>Uložit toto místo jako výchozí pro další inzeráty</span>
+        </label>
       </div>
     </div>
   )

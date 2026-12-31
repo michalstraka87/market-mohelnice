@@ -2,10 +2,9 @@
 
 import { useState, useRef, useCallback } from 'react'
 import dynamic from 'next/dynamic'
+import { MOHELNICE } from '@/lib/mohelnice'
 
 const LocationMap = dynamic(() => import('./LocationMap'), { ssr: false })
-
-const MOHELNICE = { lat: 49.7748, lng: 16.9198 }
 
 interface NominatimResult {
   place_id: number
@@ -42,9 +41,10 @@ export default function LocationPicker({ lat, lng, locationName, onLocationChang
     setSearching(true)
     try {
       const res = await fetch(`/api/geocode?q=${encodeURIComponent(q)}`)
-      const data: NominatimResult[] = await res.json()
-      setResults(data)
-      setShowDropdown(data.length > 0)
+      const data: unknown = await res.json()
+      const list = Array.isArray(data) ? data as NominatimResult[] : []
+      setResults(list)
+      setShowDropdown(list.length > 0)
     } catch {
       setResults([])
     } finally {
@@ -100,18 +100,20 @@ export default function LocationPicker({ lat, lng, locationName, onLocationChang
   }, [])
 
   const ringStyle = { '--tw-ring-color': '#E84040' } as React.CSSProperties
+  const mapLat = selected?.lat ?? (Number.isFinite(lat) ? lat : MOHELNICE.lat)
+  const mapLng = selected?.lng ?? (Number.isFinite(lng) ? lng : MOHELNICE.lng)
 
   return (
     <div className="space-y-3">
       {/* Vyhledávací pole */}
-      <div className="relative">
+      <div className="relative z-[1100]">
         <input
           type="text"
           value={query}
           onChange={handleInput}
           onFocus={() => results.length > 0 && setShowDropdown(true)}
           onBlur={() => setTimeout(() => setShowDropdown(false), 150)}
-          placeholder="Hledat adresu nebo místo…"
+          placeholder="Hledat adresu nebo místo v Mohelnici a okolí…"
           className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm
                      focus:outline-none focus:ring-2 focus:border-transparent placeholder-gray-400"
           style={ringStyle}
@@ -123,7 +125,7 @@ export default function LocationPicker({ lat, lng, locationName, onLocationChang
         )}
 
         {showDropdown && results.length > 0 && (
-          <ul className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden">
+          <ul className="absolute z-[1100] w-full mt-1 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden">
             {results.map(r => (
               <li key={r.place_id}>
                 <button
@@ -139,21 +141,21 @@ export default function LocationPicker({ lat, lng, locationName, onLocationChang
         )}
       </div>
 
-      {/* Mapa — vždy zobrazena, výchozí střed Mohelnice */}
+      {/* Mapa — výchozí střed Mohelnice */}
       <div
         className="rounded-xl overflow-hidden border border-gray-200"
         style={{ height: 220 }}
       >
         <LocationMap
-          lat={selected?.lat ?? MOHELNICE.lat}
-          lng={selected?.lng ?? MOHELNICE.lng}
+          lat={mapLat}
+          lng={mapLng}
           name={selected?.name ?? ''}
           onMapClick={handleMapClick}
         />
       </div>
 
       <p className="text-xs text-gray-400">
-        Vyberte jedno z oblíbených míst, hledejte adresu nebo klikněte na mapu.
+        Hledejte místo v Mohelnici a okolí, nebo klikněte na mapu.
       </p>
     </div>
   )
