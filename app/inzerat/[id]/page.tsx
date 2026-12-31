@@ -254,10 +254,22 @@ export default async function ListingDetailPage({ params }: PageProps) {
             )}
           </div>
 
+          {isOwner && (
+            <Link
+              href={`/inzerat/${l.id}/upravit`}
+              className="block w-full text-center border border-gray-200 text-gray-800 font-medium py-3 px-4 rounded-xl hover:bg-gray-50"
+            >
+              Upravit inzerát
+            </Link>
+          )}
+
           {/* Kontaktní tlačítko */}
           <ContactButton
             listingTitle={l.title}
             listingId={l.id}
+            sellerId={l.user_id}
+            isOwner={isOwner}
+            showPhone={l.show_phone}
           />
 
           {seller?.id && (

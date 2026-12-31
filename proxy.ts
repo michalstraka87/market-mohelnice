@@ -1,13 +1,13 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
-const PROTECTED = ['/pridat', '/profil', '/admin']
+const PROTECTED = ['/pridat', '/profil', '/admin', '/zpravy']
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
   const isProtected = PROTECTED.some(
     p => pathname === p || pathname.startsWith(p + '/')
-  )
+  ) || /^\/inzerat\/[^/]+\/upravit\/?$/.test(pathname)
 
   if (!isProtected) {
     return NextResponse.next({ request })
@@ -68,5 +68,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/pridat', '/pridat/:path*', '/profil', '/profil/:path*', '/admin', '/admin/:path*'],
+  matcher: ['/pridat', '/pridat/:path*', '/profil', '/profil/:path*', '/admin', '/admin/:path*', '/zpravy', '/zpravy/:path*', '/inzerat/:id/upravit'],
 }

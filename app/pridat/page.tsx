@@ -11,6 +11,7 @@ import type { PriceType } from '@/lib/supabase/types'
 import { imageContentType, isAllowedImage, LISTING_PHOTO_MAX_BYTES, safeImageExtension } from '@/lib/uploads'
 import { loadPreferredLocation, savePreferredLocation } from '@/lib/preferred-location'
 import { MOHELNICE } from '@/lib/mohelnice'
+import { readUserPhone } from '@/lib/phones'
 
 export interface WizardData {
   // Krok 1
@@ -28,6 +29,7 @@ export interface WizardData {
   locationLat: number  // GPS
   locationLng: number  // GPS
   saveAsDefault: boolean
+  showPhone: boolean
 }
 
 const INITIAL_DATA: WizardData = {
@@ -43,6 +45,7 @@ const INITIAL_DATA: WizardData = {
   locationLat: MOHELNICE.lat,
   locationLng: MOHELNICE.lng,
   saveAsDefault: false,
+  showPhone: true,
 }
 
 const STEPS = ['Fotografie', 'Popis', 'Cena']
@@ -53,6 +56,7 @@ export default function PridatPage() {
   const [loading, setLoading] = useState(false)
   const [photosProcessing, setPhotosProcessing] = useState(false)
   const [locationPrefillReady, setLocationPrefillReady] = useState(false)
+  const [hasPhone, setHasPhone] = useState(false)
   const router  = useRouter()
   const { showToast } = useToast()
   const supabase = createClient()
@@ -69,7 +73,9 @@ export default function PridatPage() {
         if (!user || cancelled) return
 
         const preferred = await loadPreferredLocation(supabase, user.id)
+        const phone = await readUserPhone(supabase, user.id)
         if (cancelled) return
+        setHasPhone(Boolean(phone))
 
         setData(prev => {
           if (prev.transferLocation) return prev
@@ -165,26 +171,41 @@ export default function PridatPage() {
       }
 
       // Vytvoř inzerát
+      const listingPayload = {
+        user_id:      user.id,
+        title:        data.title,
+        description:  data.description,
+        category:     data.category,
+        price_type:   data.priceType,
+        price_amount: data.priceType === 'fixed' && data.priceAmount ? parseFloat(data.priceAmount) : null,
+        price_text:   ['symbolic', 'negotiable'].includes(data.priceType) ? data.priceText || null : null,
+        photos:       uploadedUrls,
+        transfer_location: data.transferLocation || null,
+        location_lat: data.locationLat,
+        location_lng: data.locationLng,
+        is_active:    true,
+        is_sold:      false,
+        show_phone:   data.showPhone,
+      }
+
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data: listing, error } = await (supabase as any)
+      let { data: listing, error } = await (supabase as any)
         .from('listings')
-        .insert({
-          user_id:      user.id,
-          title:        data.title,
-          description:  data.description,
-          category:     data.category,
-          price_type:   data.priceType,
-          price_amount: data.priceType === 'fixed' && data.priceAmount ? parseFloat(data.priceAmount) : null,
-          price_text:   ['symbolic', 'negotiable'].includes(data.priceType) ? data.priceText || null : null,
-          photos:       uploadedUrls,
-          transfer_location: data.transferLocation || null,
-          location_lat: data.locationLat,
-          location_lng: data.locationLng,
-          is_active:    true,
-          is_sold:      false,
-        })
+        .insert(listingPayload)
         .select()
         .single() as { data: { id: string } | null; error: Error | null }
+
+      if (error && String(error.message ?? '').toLowerCase().includes('show_phone')) {
+        const { show_phone: _ignored, ...withoutPhoneFlag } = listingPayload
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const fallback = await (supabase as any)
+          .from('listings')
+          .insert(withoutPhoneFlag)
+          .select()
+          .single() as { data: { id: string } | null; error: Error | null }
+        listing = fallback.data
+        error = fallback.error
+      }
 
       if (error) throw error
 
@@ -250,7 +271,7 @@ export default function PridatPage() {
         {step === 1 && <StepDetails data={data} update={update} />}
         {step === 2 && (
           locationPrefillReady
-            ? <StepPrice data={data} update={update} />
+            ? <StepPrice data={data} update={update} hasPhone={hasPhone} />
             : <p className="text-sm text-gray-400">Načítám výchozí místo předání…</p>
         )}
       </div>

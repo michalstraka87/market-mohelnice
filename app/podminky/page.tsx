@@ -35,6 +35,7 @@ export default function PodminkyPage() {
           <li>Za obsah inzerátů, fotek a příspěvků odpovídá uživatel, který je vložil.</li>
           <li>Inzerát je veřejně viditelný 30 dní. Vlastník ho může v profilu obnovit.</li>
           <li>Telefonní číslo se zájemci ukáže až po přihlášení.</li>
+          <li>Zprávy mezi uživateli se ukládají, aby služba mohla zprostředkovat kontakt k inzerátu.</li>
         </ul>
 
         <h2 className="text-lg font-semibold text-gray-900 pt-2">Pravidla komunity</h2>

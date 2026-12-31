@@ -70,6 +70,7 @@ export type Database = {
           is_sold: boolean
           expires_at: string
           created_at: string
+          show_phone: boolean
         }
         Insert: {
           id?: string
@@ -88,6 +89,7 @@ export type Database = {
           is_sold?: boolean
           expires_at?: string
           created_at?: string
+          show_phone?: boolean
         }
         Update: Partial<Database['public']['Tables']['listings']['Insert']>
         Relationships: [
@@ -205,12 +207,101 @@ export type Database = {
         Update: Partial<Database['public']['Tables']['reports']['Insert']>
         Relationships: []
       }
+      conversations: {
+        Row: {
+          id: string
+          listing_id: string | null
+          buyer_id: string
+          seller_id: string
+          created_at: string
+          last_message_at: string
+        }
+        Insert: {
+          id?: string
+          listing_id: string | null
+          buyer_id: string
+          seller_id: string
+          created_at?: string
+          last_message_at?: string
+        }
+        Update: Partial<Database['public']['Tables']['conversations']['Insert']>
+        Relationships: [
+          {
+            foreignKeyName: 'conversations_listing_id_fkey'
+            columns: ['listing_id']
+            isOneToOne: false
+            referencedRelation: 'listings'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'conversations_buyer_id_fkey'
+            columns: ['buyer_id']
+            isOneToOne: false
+            referencedRelation: 'users'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'conversations_seller_id_fkey'
+            columns: ['seller_id']
+            isOneToOne: false
+            referencedRelation: 'users'
+            referencedColumns: ['id']
+          }
+        ]
+      }
+      messages: {
+        Row: {
+          id: string
+          conversation_id: string
+          sender_id: string
+          body: string
+          created_at: string
+          read_at: string | null
+        }
+        Insert: {
+          id?: string
+          conversation_id: string
+          sender_id: string
+          body: string
+          created_at?: string
+          read_at?: string | null
+        }
+        Update: Partial<Database['public']['Tables']['messages']['Insert']>
+        Relationships: [
+          {
+            foreignKeyName: 'messages_conversation_id_fkey'
+            columns: ['conversation_id']
+            isOneToOne: false
+            referencedRelation: 'conversations'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'messages_sender_id_fkey'
+            columns: ['sender_id']
+            isOneToOne: false
+            referencedRelation: 'users'
+            referencedColumns: ['id']
+          }
+        ]
+      }
     }
     Views: {}
     Functions: {
       is_admin: {
         Args: Record<string, never>
         Returns: boolean
+      }
+      is_blocked_user: {
+        Args: { p_user_id: string }
+        Returns: boolean
+      }
+      is_conversation_participant: {
+        Args: { p_conversation_id: string }
+        Returns: boolean
+      }
+      mark_conversation_read: {
+        Args: { p_conversation_id: string }
+        Returns: undefined
       }
     }
     Enums: {

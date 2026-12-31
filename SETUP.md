@@ -11,6 +11,7 @@
 **Nová databáze**
 
 1. SQL Editor → vlož `supabase/schema.sql` → Run
+2. Potom spusť `supabase/messaging.sql`
 
 **Existující produkční databáze** (v tomto pořadí)
 
@@ -18,6 +19,7 @@
 2. `supabase/launch-features.sql`
 3. `supabase/preferred-location.sql`
 4. `supabase/image-webp-storage.sql`
+5. `supabase/messaging.sql`
 
 Po těchto skriptech nastav prvního admina v SQL editoru (auth.uid() je tam prázdné, proto to musí běžet jako vlastník databáze):
 
