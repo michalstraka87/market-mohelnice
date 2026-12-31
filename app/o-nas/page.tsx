@@ -222,9 +222,12 @@ export default function ONasPage() {
             <a href={KONTAKT_TELEFON_HREF} className="text-primary underline">{KONTAKT_TELEFON}</a>
             . Odpovídáme, jakmile to jde, obvykle do pár dní.
           </p>
-          <p>
-            Provozovatel a správce: Ing. Michal Straka, Západní 1434/16, 789 85 Mohelnice.
-          </p>
+          <address className="not-italic">
+            <span className="block font-medium text-gray-700">Provozovatel a správce:</span>
+            <span className="block">Ing. Michal Straka</span>
+            <span className="block">Západní 1434/16</span>
+            <span className="block">789 85 Mohelnice</span>
+          </address>
         </div>
       </div>
 
