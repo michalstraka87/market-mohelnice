@@ -8,7 +8,7 @@ import StepPhotos from './StepPhotos'
 import StepDetails from './StepDetails'
 import StepPrice from './StepPrice'
 import type { PriceType } from '@/lib/supabase/types'
-import { isAllowedImage, LISTING_PHOTO_MAX_BYTES, safeImageExtension } from '@/lib/uploads'
+import { imageContentType, isAllowedImage, LISTING_PHOTO_MAX_BYTES, safeImageExtension } from '@/lib/uploads'
 import { loadPreferredLocation, savePreferredLocation } from '@/lib/preferred-location'
 import { MOHELNICE } from '@/lib/mohelnice'
 
@@ -51,6 +51,7 @@ export default function PridatPage() {
   const [step, setStep]       = useState(0)
   const [data, setData]       = useState<WizardData>(INITIAL_DATA)
   const [loading, setLoading] = useState(false)
+  const [photosProcessing, setPhotosProcessing] = useState(false)
   const [locationPrefillReady, setLocationPrefillReady] = useState(false)
   const router  = useRouter()
   const { showToast } = useToast()
@@ -147,9 +148,12 @@ export default function PridatPage() {
         if (!ext) throw new Error('Nepodporovaný formát fotky.')
         const path = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`
 
+        const contentType = imageContentType(file)
+        if (!contentType) throw new Error('Nepodporovaný formát fotky.')
+
         const { error: uploadError } = await supabase.storage
           .from('listings-photos')
-          .upload(path, file, { cacheControl: '3600', upsert: false })
+          .upload(path, file, { cacheControl: '3600', upsert: false, contentType })
 
         if (uploadError) throw uploadError
 
@@ -236,7 +240,13 @@ export default function PridatPage() {
 
       {/* Obsah kroku */}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-        {step === 0 && <StepPhotos data={data} update={update} />}
+        {step === 0 && (
+          <StepPhotos
+            data={data}
+            update={update}
+            onProcessingChange={setPhotosProcessing}
+          />
+        )}
         {step === 1 && <StepDetails data={data} update={update} />}
         {step === 2 && (
           locationPrefillReady
@@ -260,6 +270,7 @@ export default function PridatPage() {
           <button
             onClick={() => setStep(s => s + 1)}
             disabled={
+              photosProcessing ||
               (step === 0 && data.photoFiles.length === 0) ||
               (step === 1 && (!data.title || !data.description || !data.category))
             }

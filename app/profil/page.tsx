@@ -7,7 +7,16 @@ import { createClient } from '@/lib/supabase/client'
 import { completeSignOut } from '@/lib/auth-sign-out'
 import { useToast } from '@/components/ui/ToastProvider'
 import type { UserRow, ListingRow } from '@/lib/supabase/types'
-import { AVATAR_MAX_BYTES, isAllowedImage, safeImageExtension } from '@/lib/uploads'
+import { compressImage, ImageCompressError } from '@/lib/compress-image'
+import {
+  AVATAR_MAX_BYTES,
+  AVATAR_MAX_INPUT_BYTES,
+  IMAGE_INPUT_ACCEPT,
+  imageContentType,
+  isAllowedImage,
+  isAllowedImageInput,
+  safeImageExtension,
+} from '@/lib/uploads'
 import { isListingExpired, listingExpiryIso } from '@/lib/search'
 import { readUserPhone, writeUserPhone } from '@/lib/phones'
 import { BLOCK_MAX_AVG, BLOCK_MIN_RATINGS } from '@/lib/constants'
@@ -58,15 +67,26 @@ export default function ProfilPage() {
     const file = e.target.files?.[0]
     if (!file || !authUser) return
 
-    if (!isAllowedImage(file, AVATAR_MAX_BYTES)) {
-      showToast('Povolené jsou JPG, PNG, WEBP nebo GIF do 2 MB', 'error')
+    if (!isAllowedImageInput(file, AVATAR_MAX_INPUT_BYTES)) {
+      showToast(
+        file.size > AVATAR_MAX_INPUT_BYTES
+          ? 'Fotka je příliš velká. Maximální velikost je 25 MB.'
+          : 'Povolené jsou JPG, PNG, WEBP, GIF nebo HEIC do 25 MB',
+        'error',
+      )
       return
     }
 
     setUploadingAvatar(true)
     try {
-      const ext = safeImageExtension(file)
-      if (!ext) {
+      const compressed = await compressImage(file, 'avatar')
+      if (!isAllowedImage(compressed, AVATAR_MAX_BYTES)) {
+        showToast('Fotku se nepodařilo zpracovat. Zkus jiný soubor.', 'error')
+        return
+      }
+      const ext = safeImageExtension(compressed)
+      const contentType = imageContentType(compressed)
+      if (!ext || !contentType) {
         showToast('Nepodporovaný formát fotky', 'error')
         return
       }
@@ -74,7 +94,7 @@ export default function ProfilPage() {
 
       const { error: uploadError } = await supabase.storage
         .from('avatars')
-        .upload(path, file, { upsert: true, cacheControl: '3600' })
+        .upload(path, compressed, { upsert: true, cacheControl: '3600', contentType })
 
       if (uploadError) throw uploadError
 
@@ -90,8 +110,13 @@ export default function ProfilPage() {
 
       await loadData()
       showToast('Fotka profilu aktualizována', 'success')
-    } catch {
-      showToast('Nepodařilo se nahrát fotku', 'error')
+    } catch (error) {
+      showToast(
+        error instanceof ImageCompressError
+          ? error.userMessage
+          : 'Nepodařilo se nahrát fotku',
+        'error',
+      )
     } finally {
       setUploadingAvatar(false)
       e.target.value = ''
@@ -308,7 +333,7 @@ export default function ProfilPage() {
                   <input
                     ref={avatarInputRef}
                     type="file"
-                    accept="image/jpeg,image/png,image/webp"
+                    accept={IMAGE_INPUT_ACCEPT}
                     onChange={handleAvatarUpload}
                     className="hidden"
                   />
@@ -319,7 +344,9 @@ export default function ProfilPage() {
                     <p className="text-gray-500 text-sm">
                       Výchozí místo předání: {preferredFromProfile(prof).name}
                     </p>
-                    <p className="text-xs text-gray-400 mt-1">Klikni na fotku pro změnu</p>
+                    <p className="text-xs text-gray-400 mt-1">
+                      {uploadingAvatar ? 'Zpracovávám fotky…' : 'Klikni na fotku pro změnu'}
+                    </p>
                   </div>
                 </div>
                 <button

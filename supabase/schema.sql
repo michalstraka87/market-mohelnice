@@ -5,6 +5,7 @@
 --   1) supabase/security-hardening.sql
 --   2) supabase/launch-features.sql
 --   3) supabase/preferred-location.sql
+--   4) supabase/image-webp-storage.sql
 -- ============================================================
 
 -- Povolit UUID extension
@@ -398,12 +399,22 @@ CREATE POLICY "Admin může smazat odpověď"
 -- STORAGE: fotky inzerátů + avatary
 -- ============================================================
 
-INSERT INTO storage.buckets (id, name, public)
-VALUES ('listings-photos', 'listings-photos', TRUE)
+INSERT INTO storage.buckets (id, name, public, allowed_mime_types)
+VALUES (
+  'listings-photos',
+  'listings-photos',
+  TRUE,
+  ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/gif']::text[]
+)
 ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO storage.buckets (id, name, public)
-VALUES ('avatars', 'avatars', TRUE)
+INSERT INTO storage.buckets (id, name, public, allowed_mime_types)
+VALUES (
+  'avatars',
+  'avatars',
+  TRUE,
+  ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/gif']::text[]
+)
 ON CONFLICT (id) DO NOTHING;
 
 CREATE POLICY "Veřejné čtení fotek"

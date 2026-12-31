@@ -4,34 +4,46 @@ import Image from 'next/image'
 import { useCallback, useRef, useState } from 'react'
 import type { WizardData } from './page'
 import CameraCapture, { useMobilePhotoDevice } from './CameraCapture'
+import { compressErrorMessage, compressImage } from '@/lib/compress-image'
 import {
-  isAllowedImage,
-  LISTING_PHOTO_MAX_BYTES,
+  IMAGE_INPUT_ACCEPT,
+  isAllowedImageInput,
   LISTING_PHOTO_MAX_COUNT,
+  LISTING_PHOTO_MAX_INPUT_BYTES,
 } from '@/lib/uploads'
 
 interface Props {
   data: WizardData
   update: (partial: Partial<WizardData>) => void
+  onProcessingChange?: (processing: boolean) => void
 }
 
-export default function StepPhotos({ data, update }: Props) {
+export default function StepPhotos({ data, update, onProcessingChange }: Props) {
   const [dragOver, setDragOver] = useState(false)
+  const [processing, setProcessing] = useState(false)
+  const processingRef = useRef(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const isMobile = useMobilePhotoDevice()
 
   const MAX_PHOTOS = LISTING_PHOTO_MAX_COUNT
+  const MAX_FILE_SIZE = LISTING_PHOTO_MAX_INPUT_BYTES
 
-  const MAX_FILE_SIZE = LISTING_PHOTO_MAX_BYTES
+  const setProcessingState = (value: boolean) => {
+    processingRef.current = value
+    setProcessing(value)
+    onProcessingChange?.(value)
+  }
 
-  const addFiles = useCallback((files: FileList | File[]) => {
+  const addFiles = useCallback(async (files: FileList | File[]) => {
+    if (processingRef.current) return
+
     const arr = Array.from(files)
     const allowed = arr.filter(f => {
-      if (!isAllowedImage(f, MAX_FILE_SIZE)) {
+      if (!isAllowedImageInput(f, MAX_FILE_SIZE)) {
         if (f.size > MAX_FILE_SIZE) {
-          alert(`Soubor "${f.name}" je příliš velký. Maximální velikost je 10 MB.`)
+          alert(`Soubor "${f.name}" je příliš velký. Maximální velikost je 25 MB.`)
         } else {
-          alert(`Soubor "${f.name}" není podporovaný obrázek. Povolené formáty: JPG, PNG, WEBP, GIF.`)
+          alert(`Soubor "${f.name}" není podporovaný obrázek. Povolené formáty: JPG, PNG, WEBP, GIF, HEIC.`)
         }
         return false
       }
@@ -42,12 +54,28 @@ export default function StepPhotos({ data, update }: Props) {
 
     if (toAdd.length === 0) return
 
-    const newUrls = toAdd.map(f => URL.createObjectURL(f))
-    update({
-      photoFiles: [...data.photoFiles, ...toAdd],
-      photoUrls:  [...data.photoUrls, ...newUrls],
-    })
-  }, [data.photoFiles, data.photoUrls, update])
+    setProcessingState(true)
+    const compressed: File[] = []
+    try {
+      for (const file of toAdd) {
+        try {
+          compressed.push(await compressImage(file, 'listing'))
+        } catch (error) {
+          alert(compressErrorMessage(error))
+        }
+      }
+
+      if (compressed.length === 0) return
+
+      const newUrls = compressed.map(f => URL.createObjectURL(f))
+      update({
+        photoFiles: [...data.photoFiles, ...compressed],
+        photoUrls:  [...data.photoUrls, ...newUrls],
+      })
+    } finally {
+      setProcessingState(false)
+    }
+  }, [data.photoFiles, data.photoUrls, onProcessingChange, update])
 
   const removePhoto = (index: number) => {
     URL.revokeObjectURL(data.photoUrls[index])
@@ -60,7 +88,7 @@ export default function StepPhotos({ data, update }: Props) {
   const onDrop = (e: React.DragEvent) => {
     e.preventDefault()
     setDragOver(false)
-    addFiles(e.dataTransfer.files)
+    if (!processing) addFiles(e.dataTransfer.files)
   }
 
   return (
@@ -73,16 +101,21 @@ export default function StepPhotos({ data, update }: Props) {
           : 'Přetáhni soubory nebo klikni pro výběr.'}
       </p>
 
+      {processing && (
+        <p className="mb-4 text-sm font-medium text-gray-700">Zpracovávám fotky…</p>
+      )}
+
       {/* Drop zóna */}
       {data.photoFiles.length < MAX_PHOTOS && (
         <div
-          onDragOver={e => { e.preventDefault(); setDragOver(true) }}
+          onDragOver={e => { e.preventDefault(); if (!processing) setDragOver(true) }}
           onDragLeave={() => setDragOver(false)}
           onDrop={onDrop}
-          onClick={() => inputRef.current?.click()}
+          onClick={() => { if (!processing) inputRef.current?.click() }}
           className={`
             border-2 border-dashed rounded-xl p-8 text-center cursor-pointer
             transition-all duration-150
+            ${processing ? 'pointer-events-none opacity-60' : ''}
             ${dragOver
               ? 'border-primary bg-primary-light'
               : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
@@ -94,14 +127,15 @@ export default function StepPhotos({ data, update }: Props) {
             Přetáhni fotky sem nebo <span style={{ color: '#DA251D' }}>klikni pro výběr</span>
           </p>
           <p className="text-xs text-gray-400 mt-1">
-            JPG, PNG, WEBP · max 10 MB na soubor · zbývá {MAX_PHOTOS - data.photoFiles.length} míst
+            JPG, PNG, WEBP, HEIC · max 25 MB na soubor · zbývá {MAX_PHOTOS - data.photoFiles.length} míst
           </p>
           <input
             ref={inputRef}
             type="file"
-            accept="image/jpeg,image/png,image/webp,image/gif"
+            accept={IMAGE_INPUT_ACCEPT}
             multiple
             className="hidden"
+            disabled={processing}
             onChange={e => {
               if (e.target.files) addFiles(e.target.files)
               e.target.value = ''
@@ -111,7 +145,7 @@ export default function StepPhotos({ data, update }: Props) {
       )}
 
       {data.photoFiles.length < MAX_PHOTOS && (
-        <CameraCapture onCapture={file => addFiles([file])} />
+        <CameraCapture disabled={processing} onCapture={file => addFiles([file])} />
       )}
 
       {/* Náhled fotek */}
@@ -144,7 +178,7 @@ export default function StepPhotos({ data, update }: Props) {
         </div>
       )}
 
-      {data.photoFiles.length === 0 && (
+      {data.photoFiles.length === 0 && !processing && (
         <p className="text-center text-sm text-gray-400 mt-4">
           ℹ️ Inzeráty s fotkami se prodávají 3× rychleji
         </p>
