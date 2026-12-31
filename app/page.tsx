@@ -10,10 +10,14 @@ import type { ListingRow } from '@/lib/supabase/types'
 import { sanitizeSearchQuery } from '@/lib/search'
 import { applyPriceFilter, hasActiveListingFilters, parsePriceFilter } from '@/lib/price-filter'
 import Link from 'next/link'
+import { publicPageMetadata, SITE_DESCRIPTION, SITE_NAME } from '@/lib/seo'
 
 export const metadata: Metadata = {
-  title: { absolute: 'Market Mohelnice' },
-  description: 'Komunitní marketplace pro Mohelnici a okolí. Nabídni nebo najdi věci, služby a zboží od sousedů.',
+  ...publicPageMetadata({
+    path: '/',
+    description: SITE_DESCRIPTION,
+  }),
+  title: { absolute: SITE_NAME },
 }
 
 interface PageProps {
