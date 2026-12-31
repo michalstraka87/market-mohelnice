@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, type ReactNode } from 'react'
+import { SITE_HOST } from '@/lib/constants'
 import { isStandaloneDisplay } from '@/lib/pwa-device'
 import {
   promptAppInstall,
@@ -184,7 +185,7 @@ function AndroidSection({ highlighted }: { highlighted: boolean }) {
         <Step
           n={1}
           title="Otevři stránku v Chrome"
-          text="Do adresního řádku napiš market-mohelnice.vercel.app a stránku otevři."
+          text={`Do adresního řádku napiš ${SITE_HOST} a stránku otevři.`}
           illustration={<AndroidMenuIllustration />}
         />
         <Step
@@ -238,7 +239,7 @@ function IosSection({ highlighted }: { highlighted: boolean }) {
         <Step
           n={1}
           title="Otevři stránku v Safari"
-          text="Safari je modrá ikona s kompasem. Stránku market-mohelnice.vercel.app otevři právě v něm."
+          text={`Safari je modrá ikona s kompasem. Stránku ${SITE_HOST} otevři právě v něm.`}
           illustration={<SafariShareIllustration />}
         />
         <Step

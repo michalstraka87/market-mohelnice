@@ -64,14 +64,14 @@ export default function DiskuzeClient({ initialPosts }: { initialPosts: PostWith
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-8">
-      <div className="flex items-center justify-between mb-6">
-        <div>
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
           <h1 className="text-2xl font-bold text-gray-900">Diskuze</h1>
           <p className="text-sm text-gray-400 mt-0.5">Komunitní nástěnka pro Mohelnici a okolí</p>
         </div>
         <button
           onClick={() => user ? setShowForm(v => !v) : router.push('/prihlaseni?redirect=/diskuze')}
-          className="brand-fill px-4 py-2.5 rounded-xl text-white text-sm font-medium transition-colors"
+          className="brand-fill w-full sm:w-auto px-4 py-2.5 rounded-xl text-white text-sm font-medium transition-colors"
         >
           + Nový příspěvek
         </button>
