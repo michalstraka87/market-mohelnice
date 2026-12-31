@@ -16,8 +16,9 @@
 
 1. `supabase/security-hardening.sql`
 2. `supabase/launch-features.sql`
+3. `supabase/preferred-location.sql`
 
-Po obou skriptech nastav prvního admina v SQL editoru (auth.uid() je tam prázdné, proto to musí běžet jako vlastník databáze):
+Po těchto skriptech nastav prvního admina v SQL editoru (auth.uid() je tam prázdné, proto to musí běžet jako vlastník databáze):
 
 ```sql
 UPDATE public.users

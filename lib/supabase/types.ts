@@ -12,6 +12,8 @@ export type Database = {
           avatar_url: string | null
           bio: string | null
           preferred_transfer_location: string | null
+          preferred_transfer_lat: number | null
+          preferred_transfer_lng: number | null
           is_verified: boolean
           is_admin: boolean
           is_blocked: boolean
@@ -26,6 +28,8 @@ export type Database = {
           avatar_url?: string | null
           bio?: string | null
           preferred_transfer_location?: string | null
+          preferred_transfer_lat?: number | null
+          preferred_transfer_lng?: number | null
           is_verified?: boolean
           is_admin?: boolean
           is_blocked?: boolean

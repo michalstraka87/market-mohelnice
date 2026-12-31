@@ -11,6 +11,9 @@ import { AVATAR_MAX_BYTES, isAllowedImage, safeImageExtension } from '@/lib/uplo
 import { isListingExpired, listingExpiryIso } from '@/lib/search'
 import { readUserPhone, writeUserPhone } from '@/lib/phones'
 import { BLOCK_MAX_AVG, BLOCK_MIN_RATINGS } from '@/lib/constants'
+import LocationPicker from '@/components/listings/LocationPicker'
+import { preferredFromProfile, savePreferredLocation } from '@/lib/preferred-location'
+import { MOHELNICE } from '@/lib/mohelnice'
 
 type Tab = 'profil' | 'inzeraty'
 
@@ -39,7 +42,15 @@ export default function ProfilPage() {
   // Edit stav
   const [editing, setEditing]       = useState(false)
   const [saving, setSaving]         = useState(false)
-  const [form, setForm]             = useState({ full_name: '', city: '', phone: '', bio: '' })
+  const [form, setForm]             = useState({
+    full_name: '',
+    city: '',
+    phone: '',
+    bio: '',
+    preferredName: MOHELNICE.name as string,
+    preferredLat: MOHELNICE.lat as number,
+    preferredLng: MOHELNICE.lng as number,
+  })
   const [uploadingAvatar, setUploadingAvatar] = useState(false)
   const avatarInputRef = useRef<HTMLInputElement>(null)
 
@@ -120,22 +131,30 @@ export default function ProfilPage() {
           .from('users').select('*').eq('id', user.id).single()
         if (newProfile) {
           const phone = await readUserPhone(supabase, user.id)
+          const preferred = preferredFromProfile(newProfile as UserRow)
           setProf({ ...(newProfile as UserRow), phone })
           setForm({
             full_name: newProfile.full_name ?? '',
             city:      newProfile.city ?? '',
             phone:     phone ?? '',
             bio:       newProfile.bio ?? '',
+            preferredName: preferred.name,
+            preferredLat: preferred.lat,
+            preferredLng: preferred.lng,
           })
         }
       } else {
         const phone = await readUserPhone(supabase, user.id)
+        const preferred = preferredFromProfile(profile as UserRow)
         setProf({ ...(profile as UserRow), phone })
         setForm({
           full_name: profile.full_name ?? '',
           city:      profile.city ?? '',
           phone:     phone ?? '',
           bio:       profile.bio ?? '',
+          preferredName: preferred.name,
+          preferredLat: preferred.lat,
+          preferredLng: preferred.lng,
         })
       }
 
@@ -163,6 +182,12 @@ export default function ProfilPage() {
         .eq('id', authUser.id)
 
       if (error) throw error
+      const locationSaved = await savePreferredLocation(supabase, authUser.id, {
+        name: form.preferredName,
+        lat: form.preferredLat,
+        lng: form.preferredLng,
+      })
+      if (!locationSaved) throw new Error('location')
       const phoneSaved = await writeUserPhone(supabase, authUser.id, form.phone.trim() || null)
       if (!phoneSaved) throw new Error('phone')
       await loadData()
@@ -291,6 +316,9 @@ export default function ProfilPage() {
                     <h2 className="text-xl font-bold text-gray-900">{prof?.full_name}</h2>
                     <p className="text-gray-500 text-sm">📍 {prof?.city || '—'}</p>
                     {prof?.phone && <p className="text-gray-500 text-sm">📞 {prof.phone}</p>}
+                    <p className="text-gray-500 text-sm">
+                      Výchozí místo předání: {preferredFromProfile(prof).name}
+                    </p>
                     <p className="text-xs text-gray-400 mt-1">Klikni na fotku pro změnu</p>
                   </div>
                 </div>
@@ -378,6 +406,23 @@ export default function ProfilPage() {
                   placeholder="Pár slov o tobě..."
                   className={`${inputClass} resize-none`}
                   style={ringStyle}
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                  Výchozí místo předání
+                </label>
+                <p className="text-xs text-gray-400 mb-2">
+                  Toto místo se předvyplní při přidání inzerátu. U konkrétního inzerátu ho můžeš změnit.
+                </p>
+                <LocationPicker
+                  lat={form.preferredLat}
+                  lng={form.preferredLng}
+                  locationName={form.preferredName}
+                  onLocationChange={(lat, lng, name) =>
+                    setForm(f => ({ ...f, preferredLat: lat, preferredLng: lng, preferredName: name }))
+                  }
                 />
               </div>
 

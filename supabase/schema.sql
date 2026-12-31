@@ -4,6 +4,7 @@
 -- Pro existující databázi spusť v tomto pořadí:
 --   1) supabase/security-hardening.sql
 --   2) supabase/launch-features.sql
+--   3) supabase/preferred-location.sql
 -- ============================================================
 
 -- Povolit UUID extension
@@ -34,6 +35,8 @@ CREATE TABLE public.users (
   avatar_url    TEXT,
   bio           TEXT,
   preferred_transfer_location TEXT DEFAULT 'Mohelnice',
+  preferred_transfer_lat NUMERIC(10, 7),
+  preferred_transfer_lng NUMERIC(10, 7),
   is_verified   BOOLEAN NOT NULL DEFAULT FALSE,
   is_admin      BOOLEAN NOT NULL DEFAULT FALSE,
   is_blocked    BOOLEAN NOT NULL DEFAULT FALSE,
