@@ -1,5 +1,6 @@
 'use client'
 
+import type { ReactNode } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { CATEGORIES } from '@/lib/constants'
 import { PRICE_FILTERS, parsePriceFilter } from '@/lib/price-filter'
@@ -17,16 +18,49 @@ interface CategoryFilterProps {
   activeSort?: ListingSortId
 }
 
-const CHIP_BASE =
-  'flex items-center gap-1 rounded-full font-medium transition-all duration-150 whitespace-nowrap border ' +
-  'px-2.5 py-1 text-xs sm:gap-1.5 sm:px-4 sm:py-2 sm:text-sm'
+interface FilterSelectProps {
+  id: string
+  label: string
+  value: string
+  active: boolean
+  onChange: (value: string) => void
+  children: ReactNode
+  className?: string
+}
 
-function chipClass(isActive: boolean): string {
-  return `${CHIP_BASE} ${
-    isActive
-      ? 'brand-fill text-white border-transparent shadow-sm'
-      : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'
-  }`
+function FilterSelect({ id, label, value, active, onChange, children, className }: FilterSelectProps) {
+  return (
+    <label
+      htmlFor={id}
+      className={`relative flex min-w-0 flex-col gap-0.5 rounded-xl border bg-white px-2.5 py-1.5 shadow-sm ${
+        active
+          ? 'border-[#DA251D] text-[#DA251D]'
+          : 'border-gray-200 text-gray-800'
+      } ${className ?? ''}`}
+    >
+      <span className={`text-[10px] font-medium leading-none ${active ? 'text-[#DA251D]' : 'text-gray-500'}`}>
+        {label}
+      </span>
+      <select
+        id={id}
+        value={value}
+        onChange={event => onChange(event.target.value)}
+        className={`w-full min-w-0 appearance-none bg-transparent pr-4 text-xs font-medium outline-none sm:text-sm ${
+          active ? 'text-[#DA251D]' : 'text-gray-800'
+        }`}
+      >
+        {children}
+      </select>
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute right-2 bottom-2 text-[10px] ${
+          active ? 'text-[#DA251D]' : 'text-gray-400'
+        }`}
+      >
+        ▾
+      </span>
+    </label>
+  )
 }
 
 export default function CategoryFilter({ activeCategory, activePrice, activeSort }: CategoryFilterProps) {
@@ -38,6 +72,8 @@ export default function CategoryFilter({ activeCategory, activePrice, activeSort
     activeCategory || selectedPrice || searchParams.get('q')
   )
   const hasNonDefaultSort = selectedSort !== DEFAULT_LISTING_SORT
+  const categoryValue = activeCategory ?? ''
+  const knownCategory = CATEGORIES.some(category => category.id === categoryValue)
 
   const pushParams = (mutate: (params: URLSearchParams) => void) => {
     const params = new URLSearchParams(searchParams.toString())
@@ -46,24 +82,25 @@ export default function CategoryFilter({ activeCategory, activePrice, activeSort
     router.push(query ? `/?${query}` : '/')
   }
 
-  const handleCategory = (categoryId: string | null) => {
+  const handleCategory = (categoryId: string) => {
     pushParams(params => {
       if (categoryId) params.set('kategorie', categoryId)
       else params.delete('kategorie')
     })
   }
 
-  const handlePrice = (priceId: string | null) => {
+  const handlePrice = (priceId: string) => {
     pushParams(params => {
       if (priceId) params.set('cena', priceId)
       else params.delete('cena')
     })
   }
 
-  const handleSort = (sortId: ListingSortId) => {
+  const handleSort = (sortId: string) => {
+    const nextSort = parseListingSort(sortId)
     pushParams(params => {
-      if (sortId === DEFAULT_LISTING_SORT) params.delete(SORT_PARAM)
-      else params.set(SORT_PARAM, sortId)
+      if (nextSort === DEFAULT_LISTING_SORT) params.delete(SORT_PARAM)
+      else params.set(SORT_PARAM, nextSort)
     })
   }
 
@@ -77,76 +114,55 @@ export default function CategoryFilter({ activeCategory, activePrice, activeSort
   }
 
   return (
-    <div className="mb-6 space-y-3">
-      <div className="flex flex-wrap gap-1.5 sm:gap-2">
-        <button
-          type="button"
-          onClick={() => handleCategory(null)}
-          aria-pressed={!activeCategory}
-          className={chipClass(!activeCategory)}
+    <div className="mb-4 space-y-2">
+      <div className="grid grid-cols-2 gap-1.5 md:grid-cols-3 md:gap-2">
+        <FilterSelect
+          id="filter-kategorie"
+          label="Kategorie"
+          value={categoryValue}
+          active={Boolean(activeCategory)}
+          onChange={handleCategory}
         >
-          Vše
-        </button>
+          <option value="">Vše</option>
+          {CATEGORIES.map(category => (
+            <option key={category.id} value={category.id}>
+              {category.icon} {category.label}
+            </option>
+          ))}
+          {categoryValue && !knownCategory && (
+            <option value={categoryValue}>{categoryValue}</option>
+          )}
+        </FilterSelect>
 
-        {CATEGORIES.map((cat) => {
-          const isActive = activeCategory === cat.id
-          return (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => handleCategory(cat.id)}
-              aria-pressed={isActive}
-              className={chipClass(isActive)}
-            >
-              <span>{cat.icon}</span>
-              <span>{cat.label}</span>
-            </button>
-          )
-        })}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-        <span className="text-xs sm:text-sm font-medium text-gray-500 mr-0.5">Cena:</span>
-        <button
-          type="button"
-          onClick={() => handlePrice(null)}
-          aria-pressed={!selectedPrice}
-          className={chipClass(!selectedPrice)}
+        <FilterSelect
+          id="filter-cena"
+          label="Cena"
+          value={selectedPrice ?? ''}
+          active={Boolean(selectedPrice)}
+          onChange={handlePrice}
         >
-          Vše
-        </button>
-        {PRICE_FILTERS.map((filter) => {
-          const isActive = selectedPrice === filter.id
-          return (
-            <button
-              key={filter.id}
-              type="button"
-              onClick={() => handlePrice(filter.id)}
-              aria-pressed={isActive}
-              className={chipClass(isActive)}
-            >
+          <option value="">Vše</option>
+          {PRICE_FILTERS.map(filter => (
+            <option key={filter.id} value={filter.id}>
               {filter.label}
-            </button>
-          )
-        })}
-      </div>
+            </option>
+          ))}
+        </FilterSelect>
 
-      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-        <span className="text-xs sm:text-sm font-medium text-gray-500 mr-0.5">Řadit:</span>
-        {LISTING_SORTS.map((sort) => {
-          const isActive = selectedSort === sort.id
-          return (
-            <button
-              key={sort.id}
-              type="button"
-              onClick={() => handleSort(sort.id)}
-              aria-pressed={isActive}
-              className={chipClass(isActive)}
-            >
+        <FilterSelect
+          id="filter-razeni"
+          label="Řadit"
+          value={selectedSort}
+          active={hasNonDefaultSort}
+          onChange={handleSort}
+          className="col-span-2 md:col-span-1"
+        >
+          {LISTING_SORTS.map(sort => (
+            <option key={sort.id} value={sort.id}>
               {sort.label}
-            </button>
-          )
-        })}
+            </option>
+          ))}
+        </FilterSelect>
       </div>
 
       {(hasActiveFilters || hasNonDefaultSort) && (
