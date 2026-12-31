@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic'
 
+import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
 import ListingCard, { ListingCardSkeleton } from '@/components/listings/ListingCard'
 import CategoryFilter from '@/components/listings/CategoryFilter'
@@ -7,22 +8,32 @@ import SearchBar from '@/components/listings/SearchBar'
 import { Suspense } from 'react'
 import type { ListingRow } from '@/lib/supabase/types'
 import { sanitizeSearchQuery } from '@/lib/search'
+import { applyPriceFilter, hasActiveListingFilters, parsePriceFilter } from '@/lib/price-filter'
+import Link from 'next/link'
+
+export const metadata: Metadata = {
+  title: { absolute: 'Market Mohelnice' },
+  description: 'Komunitní marketplace pro Mohelnici a okolí. Nabídni nebo najdi věci, služby a zboží od sousedů.',
+}
 
 interface PageProps {
-  searchParams: Promise<{ kategorie?: string; q?: string }>
+  searchParams: Promise<{ kategorie?: string; q?: string; cena?: string }>
 }
 
 async function ListingsGrid({
   category,
   query,
+  price,
 }: {
   category?: string
   query?: string
+  price?: string
 }) {
   const supabase = await createClient()
 
   const nowIso = new Date().toISOString()
   const safeQuery = sanitizeSearchQuery(query)
+  const filtersActive = hasActiveListingFilters({ kategorie: category, q: query, cena: price })
 
   const runQuery = (withBlockFlag: boolean) => {
     let req = supabase
@@ -38,6 +49,7 @@ async function ListingsGrid({
     if (safeQuery) {
       req = req.or(`title.ilike.%${safeQuery}%,description.ilike.%${safeQuery}%`)
     }
+    req = applyPriceFilter(req, price)
     return req
   }
 
@@ -57,10 +69,24 @@ async function ListingsGrid({
 
   if (!listings || listings.length === 0) {
     return (
-      <div className="text-center py-20">
-        <p className="text-5xl mb-4">🔍</p>
-        <p className="text-gray-500 text-lg">Žádné inzeráty nenalezeny.</p>
-        <p className="text-gray-400 text-sm mt-1">Zkuste jiný filtr nebo přidejte první inzerát!</p>
+      <div className="text-center py-16 px-4">
+        <p className="text-5xl mb-4">{filtersActive ? '🔎' : '📭'}</p>
+        <p className="text-gray-700 text-lg font-medium">
+          {filtersActive
+            ? 'Těmto filtrům teď nic neodpovídá.'
+            : 'Zatím tu nejsou žádné inzeráty.'}
+        </p>
+        <p className="text-gray-400 text-sm mt-2 max-w-md mx-auto">
+          {filtersActive
+            ? 'Zkus jinou kategorii, cenu nebo hledání. Filtry můžeš zrušit odkazem výše.'
+            : 'Buď první, kdo sem něco nabídne sousedům.'}
+        </p>
+        <Link
+          href="/pridat"
+          className="brand-fill inline-flex mt-5 text-white text-sm font-medium px-4 py-2 rounded-full"
+        >
+          Přidat inzerát
+        </Link>
       </div>
     )
   }
@@ -88,6 +114,7 @@ export default async function HomePage({ searchParams }: PageProps) {
   const params = await searchParams
   const category = params.kategorie
   const query    = params.q
+  const price    = parsePriceFilter(params.cena)
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-6">
@@ -97,19 +124,17 @@ export default async function HomePage({ searchParams }: PageProps) {
           Místní market Mohelnice a okolí
         </h1>
         <p className="text-gray-500">
-          Nakupuj a prodávej od sousedů — bez poplatků, bez prostředníků
+          Nakupuj a prodávej od sousedů, bez poplatků a bez prostředníků
         </p>
       </div>
 
-      {/* Vyhledávání */}
-      <SearchBar defaultValue={query} />
+      <Suspense fallback={<div className="h-24 mb-6" />}>
+        <SearchBar defaultValue={query} />
+        <CategoryFilter activeCategory={category} activePrice={price} />
+      </Suspense>
 
-      {/* Filtry kategorií */}
-      <CategoryFilter activeCategory={category} />
-
-      {/* Grid inzerátů */}
-      <Suspense key={`${category}-${query}`} fallback={<ListingsSkeletonGrid />}>
-        <ListingsGrid category={category} query={query} />
+      <Suspense key={`${category}-${query}-${price}`} fallback={<ListingsSkeletonGrid />}>
+        <ListingsGrid category={category} query={query} price={price} />
       </Suspense>
     </div>
   )
