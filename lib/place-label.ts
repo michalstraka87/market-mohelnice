@@ -85,10 +85,11 @@ function isSettlementPlace(place: NominatimPlace, settlement: string): boolean {
 }
 
 function isHousePlace(place: NominatimPlace): boolean {
-  return (
-    place.type === 'house' ||
-    (place.addresstype === 'place' && Boolean(clean(place.address?.house_number)))
-  )
+  if (place.type === 'house') return true
+  const houseNumber = clean(place.address?.house_number)
+  if (!houseNumber) return false
+  const name = clean(place.name)
+  return !name || sameName(name, houseNumber)
 }
 
 function isStreetPlace(place: NominatimPlace): boolean {
@@ -110,12 +111,13 @@ function withSettlement(primary: string, settlement: string): string {
 export function formatPlaceLabel(place: NominatimPlace): string {
   const address = place.address ?? {}
   const settlement = settlementFromAddress(address)
-  const name = clean(place.name) || firstDisplayPart(place)
+  const name = clean(place.name)
+  const fallbackName = name || firstDisplayPart(place)
   const street = streetFromAddress(address)
   const houseNumber = clean(address.house_number)
 
   if (isSettlementPlace(place, settlement)) {
-    return name || settlement
+    return fallbackName || settlement
   }
 
   const namedPoi =
@@ -133,5 +135,5 @@ export function formatPlaceLabel(place: NominatimPlace): string {
     return withSettlement(streetPart, settlement)
   }
 
-  return withSettlement(name, settlement)
+  return withSettlement(fallbackName, settlement)
 }
