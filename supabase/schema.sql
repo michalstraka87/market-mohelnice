@@ -6,6 +6,7 @@
 --   2) supabase/launch-features.sql
 --   3) supabase/preferred-location.sql
 --   4) supabase/image-webp-storage.sql
+--   5) supabase/messaging.sql
 -- ============================================================
 
 -- Povolit UUID extension
@@ -76,6 +77,7 @@ CREATE TABLE public.listings (
   is_sold         BOOLEAN NOT NULL DEFAULT FALSE,
   expires_at      TIMESTAMPTZ NOT NULL DEFAULT (NOW() + INTERVAL '30 days'),
   created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  show_phone      BOOLEAN NOT NULL DEFAULT TRUE,
   CONSTRAINT listings_photos_max CHECK (cardinality(photos) <= 8)
 );
 

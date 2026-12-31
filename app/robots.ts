@@ -17,6 +17,8 @@ export default function robots(): MetadataRoute.Robots {
         '/email-confirmation',
         '/api',
         '/auth',
+        '/zpravy',
+        '/zpravy/',
       ],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,

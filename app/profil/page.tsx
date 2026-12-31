@@ -550,6 +550,12 @@ export default function ProfilPage() {
 
                   {/* Akce */}
                   <div className="flex flex-col gap-2 flex-shrink-0">
+                    <Link
+                      href={`/inzerat/${listing.id}/upravit`}
+                      className="text-xs px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors whitespace-nowrap text-center"
+                    >
+                      Upravit
+                    </Link>
                     <button
                       onClick={() => handleToggleSold(listing)}
                       className="text-xs px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors whitespace-nowrap"

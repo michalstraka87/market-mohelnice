@@ -7,7 +7,8 @@ Produkce: [https://www.marketmohelnice.cz](https://www.marketmohelnice.cz)
 ## Co aplikace umí
 
 - Hlavní stránka s kategoriemi a hledáním v názvu i popisu
-- Detail inzerátu: fotky, cena, mapa, kontakt po přihlášení, hodnocení, nahlášení
+- Detail inzerátu: fotky, cena, mapa, zpráva a volitelný telefon po přihlášení, hodnocení, nahlášení
+- Zprávy: `/zpravy` a vlákno ke každému inzerátu
 - Přidání inzerátu ve 3 krocích, platnost 30 dní, obnova z profilu
 - Registrace, přihlášení, reset hesla, profil
 - Diskuze s odpověďmi
@@ -30,6 +31,7 @@ Existující produkční databáze, v tomto pořadí:
 2. `supabase/launch-features.sql`
 3. `supabase/preferred-location.sql`
 4. `supabase/image-webp-storage.sql`
+5. `supabase/messaging.sql`
 
 Bez těchto skriptů může aplikace běžet v omezeném režimu (například bez hlášení nebo blokace).
 

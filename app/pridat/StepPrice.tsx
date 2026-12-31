@@ -5,10 +5,12 @@ import { SYMBOLIC_OPTIONS, isSymbolicPresetLabel } from '@/lib/constants'
 import type { PriceType } from '@/lib/supabase/types'
 import type { WizardData } from './page'
 import LocationPicker from '@/components/listings/LocationPicker'
+import ShowPhoneField from '@/components/listings/ShowPhoneField'
 
 interface Props {
   data: WizardData
   update: (partial: Partial<WizardData>) => void
+  hasPhone: boolean
 }
 
 interface PriceOption {
@@ -25,7 +27,7 @@ const PRICE_OPTIONS: PriceOption[] = [
   { id: 'negotiable', label: 'Dohodou',          desc: 'Cena se domluví při kontaktu',        icon: '🤝' },
 ]
 
-export default function StepPrice({ data, update }: Props) {
+export default function StepPrice({ data, update, hasPhone }: Props) {
   const customInputRef = useRef<HTMLInputElement>(null)
   const presetSelected = isSymbolicPresetLabel(data.priceText)
   const [customOpen, setCustomOpen] = useState(
@@ -193,6 +195,14 @@ export default function StepPrice({ data, update }: Props) {
           />
           <span>Uložit toto místo jako výchozí pro další inzeráty</span>
         </label>
+      </div>
+
+      <div className="border-t pt-4">
+        <ShowPhoneField
+          hasPhone={hasPhone}
+          checked={data.showPhone}
+          onChange={checked => update({ showPhone: checked })}
+        />
       </div>
     </div>
   )
