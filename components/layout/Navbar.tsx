@@ -50,8 +50,10 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-14">
 
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 flex-shrink-0">
-            <span className="text-xl font-bold" style={{ color: '#DA251D' }}>Market</span>
+          <Link href="/" className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <span className="text-lg sm:text-xl font-bold whitespace-nowrap" style={{ color: '#DA251D' }}>
+              Market<span className="sm:hidden"> Mohelnice</span>
+            </span>
             <span className="text-xl font-light text-gray-600 hidden sm:inline">Mohelnice</span>
           </Link>
 
@@ -101,7 +103,7 @@ export default function Navbar() {
           </div>
 
           {/* Mobilní — tlačítko + hamburger */}
-          <div className="flex md:hidden items-center gap-2">
+          <div className="flex md:hidden items-center gap-2 flex-shrink-0">
             <Link
               href="/pridat"
               className="brand-fill flex items-center gap-1 text-sm font-medium text-white px-3 py-2 rounded-full"
