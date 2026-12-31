@@ -2,10 +2,12 @@ import { SYMBOLIC_OPTIONS } from '@/lib/constants'
 
 export const PRICE_FILTER_PARAM = 'cena'
 
+const PRICE_FILTER_SYMBOLIC_IDS = new Set(['cokolada', 'kava', 'banany'])
+
 export const PRICE_FILTERS = [
   { id: 'zdarma', label: 'Zdarma 🎁' },
   { id: 'penize', label: 'Za peníze' },
-  ...SYMBOLIC_OPTIONS.filter(option => option.id !== 'vlastni').map(option => ({
+  ...SYMBOLIC_OPTIONS.filter(option => PRICE_FILTER_SYMBOLIC_IDS.has(option.id)).map(option => ({
     id: option.id,
     label: option.label,
   })),
@@ -17,7 +19,6 @@ export type PriceFilterId = (typeof PRICE_FILTERS)[number]['id']
 const SYMBOLIC_PRESET_KEYWORDS: Record<string, readonly string[]> = {
   cokolada: ['čokoláda', 'cokolada'],
   kava: ['káva', 'kava'],
-  pivo: ['pivo'],
   banany: ['banán', 'banan'],
 }
 
