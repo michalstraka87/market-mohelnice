@@ -23,6 +23,8 @@ CREATE TYPE symbolic_price_enum AS ENUM (
   'pivo',
   'lahvac',
   'banany',
+  'ovoce',
+  'buchta',
   'vlastni'
 );
 

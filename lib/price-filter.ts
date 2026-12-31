@@ -1,25 +1,23 @@
-import { SYMBOLIC_OPTIONS } from '@/lib/constants'
-
 export const PRICE_FILTER_PARAM = 'cena'
-
-const PRICE_FILTER_SYMBOLIC_IDS = new Set(['cokolada', 'kava', 'banany'])
 
 export const PRICE_FILTERS = [
   { id: 'zdarma', label: 'Zdarma 🎁' },
   { id: 'penize', label: 'Za peníze' },
-  ...SYMBOLIC_OPTIONS.filter(option => PRICE_FILTER_SYMBOLIC_IDS.has(option.id)).map(option => ({
-    id: option.id,
-    label: option.label,
-  })),
+  { id: 'cokolada', label: 'Čokoláda 🍫' },
+  { id: 'kava', label: 'Káva ☕' },
+  { id: 'ovoce', label: 'Ovoce 🍎' },
+  { id: 'buchta', label: 'Buchta 🍰' },
   { id: 'jina', label: 'Jiná symbolická' },
 ] as const
 
 export type PriceFilterId = (typeof PRICE_FILTERS)[number]['id']
 
 const SYMBOLIC_PRESET_KEYWORDS: Record<string, readonly string[]> = {
-  cokolada: ['čokoláda', 'cokolada'],
-  kava: ['káva', 'kava'],
-  banany: ['banán', 'banan'],
+  cokolada: ['čokolád', 'cokolad'],
+  // Stem káv matches káva/kávy. Unaccented forms stay specific so kavárna is not a hit.
+  kava: ['káv', 'kava', 'kavy', 'kavu', 'kave'],
+  ovoce: ['ovoc'],
+  buchta: ['buchet', 'buchta', 'buchty'],
 }
 
 const PRICE_FILTER_IDS = new Set<string>(PRICE_FILTERS.map(filter => filter.id))
