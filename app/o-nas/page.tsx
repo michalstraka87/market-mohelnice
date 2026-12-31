@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 
 export const metadata: Metadata = {
   title: 'O nás: Market Mohelnice',
-  description: 'Místní market Mohelnice a okolí. Prodávej, daruj a vyměňuj s lidmi z okolí, bez poplatků a bez prostředníků.',
+  description: 'Místní market pro Mohelnici a okolí. Prodávej, daruj a vyměňuj s lidmi z okolí, bez poplatků a bez prostředníků.',
 }
 
 const KONTAKT_EMAIL = 'michal.straka.87@gmail.com'
@@ -84,7 +84,7 @@ export default function ONasPage() {
           Market Mohelnice
         </h1>
         <p className="text-lg text-gray-500 leading-relaxed max-w-xl mx-auto">
-          Místní market Mohelnice a okolí. Místo, kde si sousedé pomáhají,
+          Místní market pro Mohelnici a okolí. Místo, kde si sousedé pomáhají,
           věci mají druhý život a slušnost je samozřejmostí.
         </p>
         <Link
