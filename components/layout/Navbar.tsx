@@ -130,7 +130,7 @@ export default function Navbar() {
       {menuOpen && (
         <div className="md:hidden bg-white border-t border-gray-100 px-4 py-4 space-y-1 shadow-md">
           <Link href="/" className="block px-3 py-2.5 rounded-xl text-sm text-gray-700 hover:bg-gray-50 transition-colors">
-            🏠 Mohelnice
+            🏠 Market Mohelnice
           </Link>
           <Link href="/o-nas" className="block px-3 py-2.5 rounded-xl text-sm text-gray-700 hover:bg-gray-50 transition-colors">
             ℹ️ O nás
