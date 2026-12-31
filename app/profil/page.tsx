@@ -449,11 +449,11 @@ export default function ProfilPage() {
       {/* ── TAB: MOJE INZERÁTY ── */}
       {tab === 'inzeraty' && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-gray-500">{listings.length} inzerátů celkem</p>
             <Link
               href="/pridat"
-              className="brand-fill px-4 py-2 rounded-xl text-white text-sm font-medium"
+              className="brand-fill w-full sm:w-auto px-4 py-2 rounded-xl text-white text-sm font-medium text-center"
             >
               + Přidat inzerát
             </Link>
