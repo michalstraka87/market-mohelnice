@@ -8,6 +8,7 @@
 --   4) supabase/image-webp-storage.sql
 --   5) supabase/messaging.sql
 --   6) supabase/messaging-phone-flag.sql
+--   7) supabase/message-notifications.sql
 -- ============================================================
 
 -- Povolit UUID extension

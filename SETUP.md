@@ -13,6 +13,7 @@
 1. SQL Editor → vlož `supabase/schema.sql` → Run
 2. Potom spusť `supabase/messaging.sql`
 3. Potom spusť `supabase/messaging-phone-flag.sql`
+4. Potom spusť `supabase/message-notifications.sql`
 
 **Existující produkční databáze** (v tomto pořadí)
 
@@ -22,6 +23,7 @@
 4. `supabase/image-webp-storage.sql`
 5. `supabase/messaging.sql`
 6. `supabase/messaging-phone-flag.sql`
+7. `supabase/message-notifications.sql`
 
 Po těchto skriptech nastav prvního admina v SQL editoru (auth.uid() je tam prázdné, proto to musí běžet jako vlastník databáze):
 
@@ -39,9 +41,15 @@ V `.env.local` i ve Vercelu:
 NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=...
 NEXT_PUBLIC_SITE_URL=https://www.marketmohelnice.cz
+SUPABASE_SERVICE_ROLE_KEY=...
+RESEND_API_KEY=...
+NOTIFY_FROM=Market Mohelnice <zpravy@marketmohelnice.cz>
 ```
 
 Anon klíč je veřejný klientský klíč. Service role klíč do frontendu nedávej.
+`SUPABASE_SERVICE_ROLE_KEY` a `RESEND_API_KEY` jsou jen serverové. Když chybí, zprávy dál fungují a e-mail se neodešle.
+`NOTIFY_FROM` je volitelné. Výchozí odesílatel je `Market Mohelnice <zpravy@marketmohelnice.cz>`.
+V Resend musí být ověřená doména `marketmohelnice.cz`.
 
 ## 4. Auth URL
 

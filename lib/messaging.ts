@@ -3,6 +3,17 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 export const MESSAGE_MAX_LENGTH = 2000
 export const MESSAGE_POLL_MS = 10_000
 
+export function requestMessageNotification(messageId: string) {
+  void fetch('/api/notify-message', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'same-origin',
+    body: JSON.stringify({ messageId }),
+  }).catch(() => {
+    // Odeslání zprávy nesmí záviset na e-mailovém upozornění.
+  })
+}
+
 export function isMissingRelationError(error: { message?: string; code?: string } | null | undefined): boolean {
   if (!error) return false
   const message = (error.message ?? '').toLowerCase()

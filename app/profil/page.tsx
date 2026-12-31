@@ -61,6 +61,7 @@ export default function ProfilPage() {
     preferredLng: MOHELNICE.lng as number,
   })
   const [uploadingAvatar, setUploadingAvatar] = useState(false)
+  const [savingNotifications, setSavingNotifications] = useState(false)
   const avatarInputRef = useRef<HTMLInputElement>(null)
 
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -262,6 +263,33 @@ export default function ProfilPage() {
     window.location.href = '/'
   }
 
+  const emailNotificationsEnabled = prof?.email_notifications !== false
+
+  const handleToggleEmailNotifications = async () => {
+    if (!authUser || savingNotifications) return
+    const nextValue = !emailNotificationsEnabled
+    setSavingNotifications(true)
+    setProf(prev => prev ? { ...prev, email_notifications: nextValue } : prev)
+    try {
+      const { error } = await supabase
+        .from('users')
+        .update({ email_notifications: nextValue })
+        .eq('id', authUser.id)
+      if (error) throw error
+      showToast(
+        nextValue
+          ? 'E-mailová upozornění na zprávy jsou zapnutá'
+          : 'E-mailová upozornění na zprávy jsou vypnutá',
+        'success',
+      )
+    } catch {
+      setProf(prev => prev ? { ...prev, email_notifications: !nextValue } : prev)
+      showToast('Nastavení upozornění se nepodařilo uložit', 'error')
+    } finally {
+      setSavingNotifications(false)
+    }
+  }
+
   if (loading) {
     return <div className="min-h-screen flex items-center justify-center text-gray-400">Načítám...</div>
   }
@@ -382,6 +410,20 @@ export default function ProfilPage() {
                   <p className="text-xs text-gray-500 mt-1">{prof?.is_verified ? 'Ověřený' : 'Neověřený'}</p>
                 </div>
               </div>
+
+              <label className="mt-4 pt-4 border-t border-gray-100 flex items-start gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={emailNotificationsEnabled}
+                  disabled={savingNotifications}
+                  onChange={() => { void handleToggleEmailNotifications() }}
+                  className="mt-1 h-4 w-4 rounded border-gray-300"
+                  style={{ accentColor: '#DA251D' }}
+                />
+                <span className="text-sm text-gray-700">
+                  Posílat upozornění na nové zprávy e-mailem
+                </span>
+              </label>
 
               <p className="text-xs text-gray-400 mt-4 pt-4 border-t">Přihlášen jako: {authUser?.email}</p>
             </>
