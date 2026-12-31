@@ -1,6 +1,8 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import { isStandaloneDisplay } from '@/lib/pwa-device'
 
 const STORAGE_KEY = 'mm-ios-install-hint-seen'
 
@@ -9,12 +11,6 @@ function isIosDevice() {
   const iPhoneOrIpad = /iPad|iPhone|iPod/.test(ua)
   const iPadOs = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1
   return iPhoneOrIpad || iPadOs
-}
-
-function isStandaloneDisplay() {
-  const mediaStandalone = window.matchMedia('(display-mode: standalone)').matches
-  const iosStandalone = 'standalone' in navigator && Boolean((navigator as Navigator & { standalone?: boolean }).standalone)
-  return mediaStandalone || iosStandalone
 }
 
 export default function IosInstallHint() {
@@ -59,6 +55,13 @@ export default function IosInstallHint() {
             V Safari klepni na <span className="font-medium text-gray-800">Sdílet</span>
             {' '}a potom na <span className="font-medium text-gray-800">Přidat na plochu</span>.
           </p>
+          <Link
+            href="/aplikace"
+            onClick={() => setVisible(false)}
+            className="mt-2 inline-block text-sm font-medium text-primary"
+          >
+            Více
+          </Link>
         </div>
         <button
           type="button"
