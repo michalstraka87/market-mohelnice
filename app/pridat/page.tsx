@@ -216,8 +216,7 @@ export default function PridatPage() {
               <div
                 className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold mb-1
                   transition-all duration-300
-                  ${i < step ? 'text-white' : i === step ? 'text-white' : 'bg-gray-100 text-gray-400'}`}
-                style={i <= step ? { backgroundColor: '#E84040' } : {}}
+                  ${i <= step ? 'brand-fill text-white' : 'bg-gray-100 text-gray-400'}`}
               >
                 {i < step ? '✓' : i + 1}
               </div>
@@ -229,8 +228,8 @@ export default function PridatPage() {
         </div>
         <div className="relative h-1.5 bg-gray-100 rounded-full overflow-hidden mt-1">
           <div
-            className="absolute inset-y-0 left-0 rounded-full transition-all duration-500"
-            style={{ width: `${(step / (STEPS.length - 1)) * 100}%`, backgroundColor: '#E84040' }}
+            className="brand-fill absolute inset-y-0 left-0 rounded-full transition-all duration-500"
+            style={{ width: `${(step / (STEPS.length - 1)) * 100}%` }}
           />
         </div>
       </div>
@@ -264,9 +263,8 @@ export default function PridatPage() {
               (step === 0 && data.photoFiles.length === 0) ||
               (step === 1 && (!data.title || !data.description || !data.category))
             }
-            className="px-6 py-2.5 rounded-xl text-white text-sm font-medium
-                       disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
-            style={{ backgroundColor: '#E84040' }}
+            className="brand-fill px-6 py-2.5 rounded-xl text-white text-sm font-medium
+                       disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
             Pokračovat →
           </button>
@@ -274,9 +272,8 @@ export default function PridatPage() {
           <button
             onClick={handleSubmit}
             disabled={loading}
-            className="px-6 py-2.5 rounded-xl text-white text-sm font-medium
-                       disabled:opacity-60 transition-opacity"
-            style={{ backgroundColor: '#E84040' }}
+            className="brand-fill px-6 py-2.5 rounded-xl text-white text-sm font-medium
+                       disabled:opacity-60 transition-colors"
           >
             {loading ? 'Nahrávám...' : '✓ Zveřejnit inzerát'}
           </button>

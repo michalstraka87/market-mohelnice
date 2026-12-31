@@ -57,3 +57,4 @@ export const PRICE_TYPE_LABELS: Record<string, string> = {
 }
 
 export const PRIMARY_COLOR = '#DA251D'
+export const PRIMARY_COLOR_HOVER = '#AB0D07'

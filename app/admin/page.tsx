@@ -179,7 +179,7 @@ export default function AdminPage() {
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <Link href={`/inzerat/${l.id}`} className="font-medium text-gray-900 hover:text-red-500 transition-colors truncate block">
+                    <Link href={`/inzerat/${l.id}`} className="font-medium text-gray-900 hover:text-primary transition-colors truncate block">
                       {l.title}
                     </Link>
                     <p className="text-xs text-gray-400">
@@ -199,7 +199,7 @@ export default function AdminPage() {
                     </button>
                     <button
                       onClick={() => deleteListing(l.id)}
-                      className="text-xs px-3 py-1.5 rounded-lg border border-red-100 text-red-500 hover:bg-red-50 transition-colors"
+                      className="text-xs px-3 py-1.5 rounded-lg border border-red-100 text-primary hover:bg-red-50 transition-colors"
                     >
                       Smazat
                     </button>
@@ -225,7 +225,7 @@ export default function AdminPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <p className="font-medium text-gray-900">{u.full_name}</p>
-                      {u.is_admin && <span className="text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded-full font-medium">Admin</span>}
+                      {u.is_admin && <span className="text-xs bg-red-100 text-primary px-2 py-0.5 rounded-full font-medium">Admin</span>}
                       {u.is_verified && <span className="text-xs bg-green-100 text-green-600 px-2 py-0.5 rounded-full">Ověřený</span>}
                       {u.is_blocked && <span className="text-xs bg-gray-200 text-gray-700 px-2 py-0.5 rounded-full">Zablokován</span>}
                     </div>
@@ -238,7 +238,7 @@ export default function AdminPage() {
                       onClick={() => toggleAdmin(u)}
                       className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${
                         u.is_admin
-                          ? 'border-red-100 text-red-500 hover:bg-red-50'
+                          ? 'border-red-100 text-primary hover:bg-red-50'
                           : 'border-gray-200 text-gray-600 hover:bg-gray-50'
                       }`}
                     >
@@ -263,7 +263,7 @@ export default function AdminPage() {
               {posts.map(p => (
                 <div key={p.id} className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 flex gap-4 items-start">
                   <div className="flex-1 min-w-0">
-                    <Link href={`/diskuze/${p.id}`} className="font-medium text-gray-900 hover:text-red-500 transition-colors block truncate">
+                    <Link href={`/diskuze/${p.id}`} className="font-medium text-gray-900 hover:text-primary transition-colors block truncate">
                       {p.title}
                     </Link>
                     <p className="text-xs text-gray-500 line-clamp-1 mt-0.5">{p.text}</p>
@@ -273,7 +273,7 @@ export default function AdminPage() {
                   </div>
                   <button
                     onClick={() => deletePost(p.id)}
-                    className="text-xs px-3 py-1.5 rounded-lg border border-red-100 text-red-500 hover:bg-red-50 transition-colors flex-shrink-0"
+                    className="text-xs px-3 py-1.5 rounded-lg border border-red-100 text-primary hover:bg-red-50 transition-colors flex-shrink-0"
                   >
                     Smazat
                   </button>
@@ -302,7 +302,7 @@ export default function AdminPage() {
                       <Link
                         href={r.target_type === 'listing' ? `/inzerat/${r.target_id}` : `/diskuze/${r.target_id}`}
                         className="text-xs mt-2 inline-block"
-                        style={{ color: '#E84040' }}
+                        style={{ color: '#DA251D' }}
                       >
                         Otevřít obsah
                       </Link>
@@ -324,7 +324,7 @@ export default function AdminPage() {
                           </button>
                           <button
                             onClick={() => deleteReportedTarget(r)}
-                            className="text-xs px-3 py-1.5 rounded-lg border border-red-100 text-red-500"
+                            className="text-xs px-3 py-1.5 rounded-lg border border-red-100 text-primary"
                           >
                             Smazat obsah
                           </button>

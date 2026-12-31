@@ -95,7 +95,7 @@ export default function RatingForm({ sellerId, listingId }: Props) {
             type="button"
             onClick={() => router.push(`/prihlaseni?redirect=/inzerat/${listingId}`)}
             className="font-medium"
-            style={{ color: '#E84040' }}
+            style={{ color: '#DA251D' }}
           >
             přihlas
           </button>.
@@ -126,8 +126,7 @@ export default function RatingForm({ sellerId, listingId }: Props) {
           <button
             type="submit"
             disabled={saving}
-            className="w-full text-white text-sm font-medium py-2.5 rounded-xl disabled:opacity-50"
-            style={{ backgroundColor: '#E84040' }}
+            className="brand-fill w-full text-white text-sm font-medium py-2.5 rounded-xl disabled:opacity-50"
           >
             {saving ? 'Ukládám…' : existingId ? 'Upravit hodnocení' : 'Odeslat hodnocení'}
           </button>

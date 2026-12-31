@@ -95,7 +95,7 @@ export default function LocationPicker({ lat, lng, locationName, onLocationChang
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const ringStyle = { '--tw-ring-color': '#E84040' } as React.CSSProperties
+  const ringStyle = { '--tw-ring-color': '#DA251D' } as React.CSSProperties
   const mapLat = selected?.lat ?? (Number.isFinite(lat) ? lat : MOHELNICE.lat)
   const mapLng = selected?.lng ?? (Number.isFinite(lng) ? lng : MOHELNICE.lng)
 

@@ -60,7 +60,7 @@ export default function DiskuzeClient({ initialPosts }: { initialPosts: PostWith
     setPosting(false)
   }
 
-  const ringStyle = { '--tw-ring-color': '#E84040' } as React.CSSProperties
+  const ringStyle = { '--tw-ring-color': '#DA251D' } as React.CSSProperties
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-8">
@@ -71,15 +71,14 @@ export default function DiskuzeClient({ initialPosts }: { initialPosts: PostWith
         </div>
         <button
           onClick={() => user ? setShowForm(v => !v) : router.push('/prihlaseni?redirect=/diskuze')}
-          className="px-4 py-2.5 rounded-xl text-white text-sm font-medium transition-opacity hover:opacity-90"
-          style={{ backgroundColor: '#E84040' }}
+          className="brand-fill px-4 py-2.5 rounded-xl text-white text-sm font-medium transition-colors"
         >
           + Nový příspěvek
         </button>
       </div>
 
       {blocked && (
-        <p className="mb-4 text-sm text-red-600">Účet je zablokovaný, nové příspěvky nelze přidávat.</p>
+        <p className="mb-4 text-sm text-primary">Účet je zablokovaný, nové příspěvky nelze přidávat.</p>
       )}
 
       {showForm && !blocked && (
@@ -109,8 +108,7 @@ export default function DiskuzeClient({ initialPosts }: { initialPosts: PostWith
             <button
               type="submit"
               disabled={posting || !title.trim() || !text.trim()}
-              className="px-5 py-2 rounded-xl text-white text-sm font-medium disabled:opacity-50"
-              style={{ backgroundColor: '#E84040' }}
+              className="brand-fill px-5 py-2 rounded-xl text-white text-sm font-medium disabled:opacity-50"
             >
               {posting ? 'Odesílám…' : 'Zveřejnit'}
             </button>

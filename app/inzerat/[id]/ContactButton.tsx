@@ -67,8 +67,7 @@ export default function ContactButton({ listingTitle, listingId }: ContactButton
         <button
           onClick={handleReveal}
           disabled={loading}
-          className="w-full text-white font-medium py-3 px-4 rounded-xl transition-colors text-center disabled:opacity-60"
-          style={{ backgroundColor: '#E84040' }}
+          className="brand-fill w-full text-white font-medium py-3 px-4 rounded-xl transition-colors text-center disabled:opacity-60"
         >
           {loading ? 'Načítám…' : '📞 Mám zájem — zobrazit telefon'}
         </button>
@@ -78,7 +77,7 @@ export default function ContactButton({ listingTitle, listingId }: ContactButton
           <a
             href={`tel:${(phone ?? '').replace(/\s/g, '')}`}
             className="text-2xl font-bold tracking-wide"
-            style={{ color: '#E84040' }}
+            style={{ color: '#DA251D' }}
           >
             {phone}
           </a>

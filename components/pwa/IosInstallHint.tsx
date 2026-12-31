@@ -47,8 +47,7 @@ export default function IosInstallHint() {
     >
       <div className="mx-auto flex max-w-lg items-start gap-3 rounded-2xl border border-red-100 bg-white p-4 shadow-lg">
         <div
-          className="mt-0.5 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl text-lg font-bold text-white"
-          style={{ backgroundColor: '#E84040' }}
+          className="brand-fill mt-0.5 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl text-lg font-bold text-white"
           aria-hidden="true"
         >
           M

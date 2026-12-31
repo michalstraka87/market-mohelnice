@@ -65,7 +65,7 @@ export default function RegistracePage() {
 
   const inputClass =
     'w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:border-transparent'
-  const ringStyle = { '--tw-ring-color': '#E84040' } as React.CSSProperties
+  const ringStyle = { '--tw-ring-color': '#DA251D' } as React.CSSProperties
 
   if (done) {
     return (
@@ -83,7 +83,7 @@ export default function RegistracePage() {
           <Link
             href="/prihlaseni"
             className="inline-block mt-6 text-sm font-medium"
-            style={{ color: '#E84040' }}
+            style={{ color: '#DA251D' }}
           >
             ← Zpět na přihlášení
           </Link>
@@ -105,14 +105,14 @@ export default function RegistracePage() {
           className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4"
         >
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-4 py-3">
+            <div className="bg-red-50 border border-red-200 text-primary-hover text-sm rounded-lg px-4 py-3">
               {error}
             </div>
           )}
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1.5">
-              Jméno a příjmení <span className="text-red-500">*</span>
+              Jméno a příjmení <span className="text-primary">*</span>
             </label>
             <input
               type="text"
@@ -128,7 +128,7 @@ export default function RegistracePage() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1.5">
-              E-mail <span className="text-red-500">*</span>
+              E-mail <span className="text-primary">*</span>
             </label>
             <input
               type="email"
@@ -144,7 +144,7 @@ export default function RegistracePage() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1.5">
-              Město <span className="text-red-500">*</span>
+              Město <span className="text-primary">*</span>
             </label>
             <input
               type="text"
@@ -176,7 +176,7 @@ export default function RegistracePage() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1.5">
-              Heslo <span className="text-red-500">*</span>
+              Heslo <span className="text-primary">*</span>
             </label>
             <input
               type="password"
@@ -200,17 +200,16 @@ export default function RegistracePage() {
             />
             <span>
               Souhlasím s{' '}
-              <Link href="/podminky" className="underline" style={{ color: '#E84040' }}>podmínkami používání</Link>
+              <Link href="/podminky" className="underline" style={{ color: '#DA251D' }}>podmínkami používání</Link>
               {' '}a{' '}
-              <Link href="/ochrana-udaju" className="underline" style={{ color: '#E84040' }}>zásadami ochrany osobních údajů</Link>.
+              <Link href="/ochrana-udaju" className="underline" style={{ color: '#DA251D' }}>zásadami ochrany osobních údajů</Link>.
             </span>
           </label>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full text-white font-medium py-3 rounded-xl transition-opacity disabled:opacity-60 mt-2"
-            style={{ backgroundColor: '#E84040' }}
+            className="brand-fill w-full text-white font-medium py-3 rounded-xl transition-colors disabled:opacity-60 mt-2"
           >
             {loading ? 'Registruji...' : 'Zaregistrovat se zdarma'}
           </button>
@@ -218,7 +217,7 @@ export default function RegistracePage() {
 
         <p className="text-center text-sm text-gray-500 mt-6">
           Již máš účet?{' '}
-          <Link href="/prihlaseni" className="font-medium" style={{ color: '#E84040' }}>
+          <Link href="/prihlaseni" className="font-medium" style={{ color: '#DA251D' }}>
             Přihlásit se
           </Link>
         </p>

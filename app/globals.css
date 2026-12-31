@@ -3,8 +3,8 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
-  --primary: #E84040;
-  --primary-hover: #d03232;
+  --primary: #DA251D;
+  --primary-hover: #AB0D07;
   --primary-light: #fde8e8;
 }
 
@@ -20,6 +20,13 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: system-ui, -apple-system, sans-serif;
+}
+
+.brand-fill {
+  background-color: var(--primary);
+}
+.brand-fill:hover:not(:disabled) {
+  background-color: var(--primary-hover);
 }
 
 /* Loading skeleton animace */

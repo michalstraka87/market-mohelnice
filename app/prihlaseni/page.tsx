@@ -55,7 +55,7 @@ export default function PrihlaseniPage() {
     }
   }
 
-  const ringStyle = { '--tw-ring-color': '#E84040' } as React.CSSProperties
+  const ringStyle = { '--tw-ring-color': '#DA251D' } as React.CSSProperties
 
   return (
     <div className="min-h-[calc(100vh-120px)] flex items-center justify-center px-4">
@@ -86,7 +86,7 @@ export default function PrihlaseniPage() {
           )}
 
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-4 py-3">
+            <div className="bg-red-50 border border-red-200 text-primary-hover text-sm rounded-lg px-4 py-3">
               {error}
             </div>
           )}
@@ -153,8 +153,7 @@ export default function PrihlaseniPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full text-white font-medium py-3 rounded-xl transition-opacity disabled:opacity-60 mt-2"
-            style={{ backgroundColor: '#E84040' }}
+            className="brand-fill w-full text-white font-medium py-3 rounded-xl transition-colors disabled:opacity-60 mt-2"
           >
             {loading ? 'Přihlašuji...' : 'Přihlásit se'}
           </button>
@@ -162,7 +161,7 @@ export default function PrihlaseniPage() {
 
         <p className="text-center text-sm text-gray-500 mt-6">
           Nemáš účet?{' '}
-          <Link href="/registrace" className="font-medium" style={{ color: '#E84040' }}>
+          <Link href="/registrace" className="font-medium" style={{ color: '#DA251D' }}>
             Zaregistruj se zdarma
           </Link>
         </p>

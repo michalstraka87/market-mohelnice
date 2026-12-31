@@ -31,11 +31,10 @@ export default function CategoryFilter({ activeCategory }: CategoryFilterProps) 
             flex-shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium
             transition-all duration-150 whitespace-nowrap border
             ${!activeCategory
-              ? 'text-white border-transparent shadow-sm'
+              ? 'brand-fill text-white border-transparent shadow-sm'
               : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'
             }
           `}
-          style={!activeCategory ? { backgroundColor: '#E84040' } : {}}
         >
           Vše
         </button>
@@ -50,11 +49,10 @@ export default function CategoryFilter({ activeCategory }: CategoryFilterProps) 
                 flex-shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium
                 transition-all duration-150 whitespace-nowrap border
                 ${isActive
-                  ? 'text-white border-transparent shadow-sm'
+                  ? 'brand-fill text-white border-transparent shadow-sm'
                   : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'
                 }
               `}
-              style={isActive ? { backgroundColor: '#E84040' } : {}}
             >
               <span>{cat.icon}</span>
               <span>{cat.label}</span>

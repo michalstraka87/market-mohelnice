@@ -46,7 +46,7 @@ export default function SearchBar({ defaultValue }: SearchBarProps) {
                      text-gray-900 placeholder-gray-400 text-sm
                      focus:outline-none focus:ring-2 focus:border-transparent
                      shadow-sm"
-          style={{ '--tw-ring-color': '#E84040' } as React.CSSProperties}
+          style={{ '--tw-ring-color': '#DA251D' } as React.CSSProperties}
         />
         {defaultValue && (
           <button
@@ -59,9 +59,8 @@ export default function SearchBar({ defaultValue }: SearchBarProps) {
         )}
         <button
           type="submit"
-          className="absolute right-2 top-1/2 -translate-y-1/2 text-white text-sm font-medium
+          className="brand-fill absolute right-2 top-1/2 -translate-y-1/2 text-white text-sm font-medium
                      px-4 py-1.5 rounded-lg transition-colors"
-          style={{ backgroundColor: '#E84040' }}
         >
           Hledat
         </button>
